@@ -1,14 +1,9 @@
 export interface Usuario {
   id: string;
   nombre: string;
-  apellidos?: string;
   email: string;
-  password: string;
-  cicloFormativo: CicloFormativo;
-  rol: RolUsuario;
-  fechaRegistro?: string;
-  avatarUrl?: string;
-  estado?: EstadoUsuario;
+  cicloFormativo: string;
+  rol: "estudiante" | "administrador";
 }
 
 export interface Modulo {
@@ -22,14 +17,14 @@ export interface ModuloEstudiante {
   id: string;
   moduloId: string;
   estudianteId: string;
+  estado: "aprobado" | "cursando" | "no-cursa" | "pendiente";
   notas: {
-    trimestre1: number | null;
-    trimestre2: number | null;
-    trimestre3: number | null;
-    ordinaria: number | null;
-    extraordinaria: number | null;
+    trimestre1?: number;
+    trimestre2?: number;
+    trimestre3?: number;
+    ordinaria?: number;
+    extraordinaria?: number;
   };
-  estado: EstadoModuloEstudiante;
 }
 
 export interface Tarea {
@@ -40,20 +35,10 @@ export interface Tarea {
   descripcion: string;
   fechaCreacion: string;
   fechaVencimiento?: string;
-  estado: EstadoTarea;
+  estado: "pendiente" | "en-progreso" | "completada";
   nota?: number;
 }
 
-export type CicloFormativo = 'DAW1' | 'DAW2' | 'DAM1' | 'DAM2';
+export type CicloFormativo = 'DAW' | 'DAM' | 'ASIX' | 'SMR';
 
 export type EstadoUsuario = 'activo' | 'inactivo';
-
-export type RolUsuario = 'estudiante' | 'administrador';
-
-export type EstadoModuloEstudiante =
-  | 'aprobado'
-  | 'cursando'
-  | 'no-cursa'
-  | 'pendiente';
-
-export type EstadoTarea = 'pendiente' | 'en-progreso' | 'completada';
