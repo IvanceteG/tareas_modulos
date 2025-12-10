@@ -4,6 +4,7 @@ export interface Usuario {
   email: string;
   cicloFormativo: string;
   rol: "estudiante" | "administrador";
+  /** Completamos toda la información que tendrá el usuario */
 }
 
 export interface Modulo {
@@ -11,6 +12,7 @@ export interface Modulo {
   nombre: string;
   curso: 1 | 2;
   cicloFormativo: CicloFormativo;
+  /** Interficie hecha para cada modulo */
 }
 
 export interface ModuloEstudiante {
@@ -25,6 +27,7 @@ export interface ModuloEstudiante {
     ordinaria?: number;
     extraordinaria?: number;
   };
+  /** Interficie hecha con todo lo necesario para el modulo de cada estudiante */
 }
 
 export interface Tarea {
@@ -37,8 +40,7 @@ export interface Tarea {
   fechaVencimiento?: string;
   estado: "pendiente" | "en-progreso" | "completada";
   nota?: number;
+  /** Interficie para la tarea, con todo lo necesario */
 }
 
-export type CicloFormativo = 'DAW' | 'DAM' | 'ASIX' | 'SMR';
-
-export type EstadoUsuario = 'activo' | 'inactivo';
+export type CicloFormativo = 'DAW' | 'DAM' | 'ASIX' | 'SMR'; /** Aquí van todos los ciclos disponibles para cada estudiante */
