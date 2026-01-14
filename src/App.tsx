@@ -1,5 +1,6 @@
 import './App.css'
-import { Header } from './components/Header'
+import  { Header } from './components/layout/Header'
+
 
 function App() {
   return(
