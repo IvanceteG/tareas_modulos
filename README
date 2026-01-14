@@ -1,0 +1,113 @@
+README – Explicación del codigo de historia 1.
+
+utils.ts
+
+Este archivo contiene funciones generales que se usan en varias partes del proyecto para trabajar con LocalStorage.
+
+La función leerDatos sirve para leer información guardada en LocalStorage usando una clave. Si no hay nada guardado con esa clave, devuelve un array vacío. Básicamente se usa para recuperar datos como usuarios, módulos o tareas.
+
+La función guardarDatos hace justo lo contrario: recibe una clave y un array de datos, y los guarda en LocalStorage convirtiéndolos antes a formato JSON.
+
+La función generarId crea un identificador aleatorio en forma de texto. Se utiliza cuando necesitamos crear un nuevo elemento (usuario, tarea, módulo…) y darle un id único.
+
+La función inicializarDatos se encarga de cargar datos de prueba (mock) en LocalStorage la primera vez que se ejecuta la aplicación. Comprueba si existen los datos y, si no existen, los guarda. Esto evita que la aplicación empiece con datos vacíos.
+
+mockData.ts
+
+Este archivo contiene datos de ejemplo (datos mock) que se usan para simular una base de datos.
+
+CiclosFormativos es un array con los nombres de distintos ciclos formativos. Sirve para mostrar opciones en formularios o relacionar usuarios con un ciclo.
+
+modulosMock es un objeto que contiene módulos agrupados por ciclo formativo. Cada módulo tiene un id, un nombre, el curso y el ciclo al que pertenece.
+
+mockUsuarios es una lista de usuarios de ejemplo. Hay tanto administradores como estudiantes, con sus datos básicos como nombre, email, rol y ciclo formativo.
+
+mockTareas contiene tareas de ejemplo asociadas a un módulo y a un estudiante. Incluye fechas y el estado de la tarea.
+
+mockModuloEstudiante representa la relación entre un estudiante y un módulo, incluyendo las notas y el estado del módulo (por ejemplo, si está cursando).
+
+La función inicializarLocalStorage hace lo mismo que la inicialización del archivo utils.ts: guarda estos datos mock en LocalStorage si todavía no existen.
+
+DataRepository.ts
+
+Este archivo define una interfaz genérica llamada DataRepository. Una interfaz en TypeScript sirve para definir qué métodos debe tener una clase.
+
+Aquí se define el comportamiento básico de un repositorio de datos: obtener todos los elementos, obtener uno por id, crear, actualizar y borrar. Todos los métodos son asíncronos y devuelven promesas, simulando el comportamiento de una base de datos real.
+
+LocalStorageHelper.ts
+
+Este archivo agrupa funciones reutilizables para trabajar con LocalStorage.
+
+getFromLocalStorage obtiene un array de datos desde LocalStorage usando una clave.
+
+setToLocalStorage guarda un array de datos en LocalStorage.
+
+generateId crea un id aleatorio, igual que en utils.ts. Se usa para identificar elementos nuevos.
+
+LocalStorageModuloEstudianteRepository.ts
+
+Esta clase se encarga de gestionar los datos de la relación entre módulos y estudiantes usando LocalStorage.
+
+getAll devuelve todas las relaciones módulo-estudiante.
+
+getById devuelve una relación concreta usando su id.
+
+getByEstudianteId devuelve todos los módulos asociados a un estudiante.
+
+getByModuloId devuelve todos los estudiantes asociados a un módulo.
+
+create crea una nueva relación módulo-estudiante, le asigna un id y la guarda en LocalStorage.
+
+update modifica una relación existente.
+
+delete elimina una relación usando su id.
+
+LocalStorageModuloRepository.ts
+
+Esta clase gestiona los módulos del sistema usando LocalStorage.
+
+getAll obtiene todos los módulos.
+
+getById busca un módulo concreto por su id.
+
+create crea un nuevo módulo y lo guarda.
+
+update actualiza los datos de un módulo existente.
+
+delete elimina un módulo de LocalStorage.
+
+LocalStorageUsuarioRepository.ts
+
+Este archivo gestiona los usuarios guardados en LocalStorage.
+
+Aquí se define una interfaz Repository más sencilla que indica las operaciones básicas de un repositorio.
+
+getAll devuelve todos los usuarios.
+
+getById devuelve un usuario concreto por id.
+
+create añade un nuevo usuario a LocalStorage.
+
+update modifica los datos de un usuario existente.
+
+delete elimina un usuario por su id.
+
+Este repositorio no usa promesas, sino métodos síncronos, porque LocalStorage es inmediato.
+
+LocalStorageTareaRepository.ts
+
+Esta clase se encarga de gestionar las tareas usando LocalStorage.
+
+getAll devuelve todas las tareas.
+
+getById devuelve una tarea concreta.
+
+getByModuloId obtiene todas las tareas de un módulo.
+
+getByEstudianteId obtiene todas las tareas de un estudiante.
+
+create crea una nueva tarea con un id automático.
+
+update actualiza una tarea existente.
+
+delete elimina una tarea por id.
