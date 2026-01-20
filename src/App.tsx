@@ -1,20 +1,78 @@
 import './App.css'
-import { Header } from './components/Header'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { AuthProvider } from './contexts/AuthProvider'
+import { Header } from './components/layout/Header'
+import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
+import RegisterPage from './pages/RegisterPage'
+import EstudianteDashboard from './pages/EstudianteDashboard'
+import AdminDashboard from './pages/AdminDashboard'
+import ProtectedRoute from './components/auth/ProtectedRoute'
 
+// Componente principal de la aplicación
 function App() {
-  return(
-    <div>
-
-      <div className='flex-row row-auto bg-gray-200 p-4'>
+  return (
+    // Router envuelve toda la app para que funcione la navegación
+    <Router>
+      {/* AuthProvider proporciona la autenticación a toda la app */}
+      <AuthProvider>
+        {/* Header está fuera de Routes porque aparece en todas las páginas */}
         <Header />
-      </div>
 
+        {/* Routes define todas las rutas de la aplicación */}
+        <Routes>
+          {/* RUTAS PÚBLICAS */}
+          {/* Cualquiera puede acceder sin estar autenticado */}
+          <Route path="/" element={<HomePage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
-    </div>
+          {/* RUTAS PROTEGIDAS - ESTUDIANTE */}
+          {/* Solo pueden acceder usuarios autenticados con rol "estudiante" */}
+          <Route
+            path="/estudiante"
+            element={
+              <ProtectedRoute role="estudiante">
+                <EstudianteDashboard />
+              </ProtectedRoute>
+            }
+          />
+          {/* Ruta futura para módulos del estudiante */}
+          <Route
+            path="/estudiante/modulos"
+            element={
+              <ProtectedRoute role="estudiante">
+                <div>Módulos del estudiante (próximamente)</div>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* RUTAS PROTEGIDAS - ADMIN */}
+          {/* Solo pueden acceder usuarios autenticados con rol "admin" */}
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute role="admin">
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          {/* Ruta futura para módulos del admin */}
+          <Route
+            path="/admin/modulos"
+            element={
+              <ProtectedRoute role="admin">
+                <div>Módulos del admin (próximamente)</div>
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Ruta para cualquier otra URL no definida - redirige a home */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </AuthProvider>
+    </Router>
   )
-  
-
-
 }
 
 export default App

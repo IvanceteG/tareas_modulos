@@ -1,68 +1,45 @@
-import type { Usuario } from "../../types/index.ts";
+import type { Usuario } from "../../types";
+import type { UsuarioRepository } from "../../types/repositories";
+import { getFromLocalStorage, setToLocalStorage, generateId } from "./LocalStorageHelper";
 
+export class LocalStorageUsuarioRepository implements UsuarioRepository<Usuario> {
+  private key = 'usuarios';
 
-export interface Repository<T> {
-getAll(): T[];
-getById(id: string): T | undefined;
-create(item: Omit<T, "id"> & { id: string }): T;
-update(id: string, item: Partial<T>): T | undefined;
-delete(id: string): boolean;
+  async getAll(): Promise<Usuario[]> {
+    return getFromLocalStorage<Usuario>(this.key);
+  }
+
+  async getById(id: string): Promise<Usuario | undefined> {
+    const usuarios = await this.getAll();
+    return usuarios.find(u => u.id === id);
+  }
+
+  async getByEmail(email: string): Promise<Usuario | undefined> {
+    const usuarios = await this.getAll();
+    return usuarios.find(u => u.email === email);
+  }
+
+  async create(item: Omit<Usuario, 'id'>): Promise<Usuario> {
+    const usuarios = await this.getAll();
+    const nuevo: Usuario = { ...item, id: generateId() };
+    usuarios.push(nuevo);
+    setToLocalStorage(this.key, usuarios);
+    return nuevo;
+  }
+
+  async update(id: string, item: Partial<Usuario>): Promise<Usuario | undefined> {
+    const usuarios = await this.getAll();
+    const index = usuarios.findIndex(u => u.id === id);
+    if (index === -1) return undefined;
+    usuarios[index] = { ...usuarios[index], ...item };
+    setToLocalStorage(this.key, usuarios);
+    return usuarios[index];
+  }
+
+  async delete(id: string): Promise<boolean> {
+    const usuarios = await this.getAll();
+    const filtered = usuarios.filter(u => u.id !== id);
+    setToLocalStorage(this.key, filtered);
+    return usuarios.length !== filtered.length;
+  }
 }
-
-
-const STORAGE_USUARIOS = "usuarios";
-
-
-export const localStorageUsuarioRepositorio: Repository<Usuario> = {
-getAll() {
-const data = localStorage.getItem(STORAGE_USUARIOS);
-return data ? JSON.parse(data) : [];
-},
-
-
-getById(id: string) {
-const data = localStorage.getItem(STORAGE_USUARIOS);
-const usuarios: Usuario[] = data ? JSON.parse(data) : [];
-return usuarios.find(u => u.id === id);
-},
-
-
-create(item: Omit<Usuario, "id"> & { id: string }) {
-const data = localStorage.getItem(STORAGE_USUARIOS);
-const usuarios: Usuario[] = data ? JSON.parse(data) : [];
-usuarios.push(item);
-localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(usuarios));
-return item;
-},
-
-
-update(id: string, item: Partial<Usuario>) {
-const data = localStorage.getItem(STORAGE_USUARIOS);
-if (!data) return undefined;
-
-
-const usuarios: Usuario[] = JSON.parse(data);
-const index = usuarios.findIndex(u => u.id === id);
-if (index === -1) return undefined;
-
-
-usuarios[index] = { ...usuarios[index], ...item };
-localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(usuarios));
-return usuarios[index];
-},
-
-
-delete(id: string) {
-const data = localStorage.getItem(STORAGE_USUARIOS);
-if (!data) return false;
-
-
-const usuarios: Usuario[] = JSON.parse(data);
-const nuevosUsuarios = usuarios.filter(u => u.id !== id);
-if (usuarios.length === nuevosUsuarios.length) return false;
-
-
-localStorage.setItem(STORAGE_USUARIOS, JSON.stringify(nuevosUsuarios));
-return true;
-}
-};

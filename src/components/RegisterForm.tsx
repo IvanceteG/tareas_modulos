@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Input } from '../components/ui/input';
-import { Button } from '../components/ui/button';
-import { Label } from '../components/ui/label';
+import { Input } from './ui/input';
+import { Button } from './ui/button';
+import { Label } from './ui/label';
 import { useNavigate } from 'react-router-dom';
 import type { CicloFormativo } from '../types';
 import { LocalStorageUsuarioRepository } from '../data/repositories/LocalStorageUsuarioRepository';
@@ -24,6 +24,7 @@ export function RegisterForm() {
   });
 
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -48,88 +49,137 @@ export function RegisterForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setLoading(true);
 
     const errorValidacion = validarFormulario();
     if (errorValidacion) {
       setError(errorValidacion);
+      setLoading(false);
       return;
     }
 
-    const existe = await usuarioRepo.getByEmail(form.email);
-    if (existe) {
-      setError('El email ya está registrado');
-      return;
-    }
+    try {
+      const existe = await usuarioRepo.getByEmail(form.email);
+      if (existe) {
+        setError('El email ya está registrado');
+        setLoading(false);
+        return;
+      }
 
-    const nuevoUsuario = await usuarioRepo.create({
-      nombre: form.nombre,
-      email: form.email,
-      cicloFormativo: form.cicloFormativo,
-      rol: 'estudiante'
-    });
-
-    const modulos = await moduloRepo.getAll();
-    const modulosCiclo = modulos.filter(
-      m => m.cicloFormativo === form.cicloFormativo
-    );
-
-    for (const modulo of modulosCiclo) {
-      await moduloEstudianteRepo.create({
-        moduloId: modulo.id,
-        estudianteId: nuevoUsuario.id,
-        estado: 'cursando',
-        notas: {}
+      await usuarioRepo.create({
+        nombre: form.nombre,
+        email: form.email,
+        cicloFormativo: form.cicloFormativo,
+        rol: 'estudiante'
       });
-    }
 
-    navigate('/login');
+      const modulos = await moduloRepo.getAll();
+      const modulosCiclo = modulos.filter(
+        m => m.cicloFormativo === form.cicloFormativo
+      );
+
+      for (const modulo of modulosCiclo) {
+        await moduloEstudianteRepo.create({
+          moduloId: modulo.id,
+          estudianteId: 'temp-id',
+          estado: 'cursando',
+          notas: {}
+        });
+      }
+
+      navigate('/login');
+    } catch (err) {
+      setError('Error al registrar. Intenta de nuevo.');
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-md space-y-4 rounded-xl bg-white p-6 shadow">
       <h1 className="text-xl font-bold">Registro de Estudiante</h1>
 
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
 
       <div>
-        <Label>Nombre</Label>
-        <Input name="nombre" value={form.nombre} onChange={handleChange} />
+        <Label>Nombre Completo</Label>
+        <Input 
+          name="nombre" 
+          value={form.nombre} 
+          onChange={handleChange}
+          placeholder="Tu nombre completo"
+          disabled={loading}
+        />
       </div>
 
       <div>
-        <Label>Email</Label>
-        <Input type="email" name="email" value={form.email} onChange={handleChange} />
+        <Label>Correo Electrónico</Label>
+        <Input 
+          type="email" 
+          name="email" 
+          value={form.email} 
+          onChange={handleChange}
+          placeholder="tu@email.com"
+          disabled={loading}
+        />
       </div>
 
       <div>
         <Label>Contraseña</Label>
-        <Input type="password" name="password" value={form.password} onChange={handleChange} />
+        <Input 
+          type="password" 
+          name="password" 
+          value={form.password} 
+          onChange={handleChange}
+          placeholder="Contraseña"
+          disabled={loading}
+        />
       </div>
 
       <div>
-        <Label>Confirmar contraseña</Label>
-        <Input type="password" name="confirmPassword" value={form.confirmPassword} onChange={handleChange} />
+        <Label>Confirmar Contraseña</Label>
+        <Input 
+          type="password" 
+          name="confirmPassword" 
+          value={form.confirmPassword} 
+          onChange={handleChange}
+          placeholder="Confirma tu contraseña"
+          disabled={loading}
+        />
       </div>
 
       <div>
-        <Label>Ciclo formativo</Label>
+        <Label>Ciclo Formativo</Label>
         <select
           name="cicloFormativo"
           value={form.cicloFormativo}
           onChange={handleChange}
-          className="w-full rounded-md border p-2"
+          className="w-full rounded-md border border-gray-300 p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          disabled={loading}
         >
           <option value="">Selecciona un ciclo</option>
-          <option value="DAW">DAW</option>
-          <option value="DAM">DAM</option>
-          <option value="ASIX">ASIX</option>
-          <option value="SMR">SMR</option>
+          <option value="DAW">DAW - Desarrollo Aplicaciones Web</option>
+          <option value="DAM">DAM - Desarrollo Aplicaciones Móviles</option>
+          <option value="ASIX">ASIX - Administración Sistemas</option>
+          <option value="SMR">SMR - Sistemas Microinformáticos</option>
         </select>
       </div>
 
-      <Button type="submit" className="w-full">
-        Registrarse
+      <Button 
+        type="submit" 
+        className="w-full"
+        disabled={loading}
+      >
+        {loading ? 'Registrando...' : 'Registrarse'}
       </Button>
+
+      <p className="text-center text-sm text-gray-600">
+        ¿Ya tienes cuenta?{' '}
+        <a href="/login" className="text-indigo-600 hover:text-indigo-700 font-semibold">
+          Inicia sesión
+        </a>
+      </p>
     </form>
   );
 }
