@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <<<<<<< Updated upstream
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
@@ -94,3 +95,6 @@ button {
 font-family: inherit;
 >>>>>>> Stashed changes
 }
+=======
+@import "tailwindcss";
+>>>>>>> historia4
