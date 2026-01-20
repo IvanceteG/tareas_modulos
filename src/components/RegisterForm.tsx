@@ -97,24 +97,25 @@ export function RegisterForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-md space-y-4 rounded-xl bg-white p-6 shadow">
-      <h1 className="text-xl font-bold">Registro de Estudiante</h1>
+    <form onSubmit={handleSubmit} className="w-full max-w-md space-y-6 rounded-lg bg-white p-8 shadow-md">
+      <h1 className="text-2xl font-bold text-center text-gray-800">Registro de Estudiante</h1>
 
-      {error && <p className="text-sm text-red-500 mb-4">{error}</p>}
+      {error && <p className="text-sm text-red-500">{error}</p>}
 
       <div>
-        <Label>Nombre Completo</Label>
+        <Label className="block text-sm font-medium text-gray-700 mb-2">Nombre Completo</Label>
         <Input 
           name="nombre" 
           value={form.nombre} 
           onChange={handleChange}
           placeholder="Tu nombre completo"
           disabled={loading}
+          className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         />
       </div>
 
       <div>
-        <Label>Correo Electrónico</Label>
+        <Label className="block text-sm font-medium text-gray-700 mb-2">Correo Electrónico</Label>
         <Input 
           type="email" 
           name="email" 
@@ -122,11 +123,12 @@ export function RegisterForm() {
           onChange={handleChange}
           placeholder="tu@email.com"
           disabled={loading}
+          className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         />
       </div>
 
       <div>
-        <Label>Contraseña</Label>
+        <Label className="block text-sm font-medium text-gray-700 mb-2">Contraseña</Label>
         <Input 
           type="password" 
           name="password" 
@@ -134,11 +136,12 @@ export function RegisterForm() {
           onChange={handleChange}
           placeholder="Contraseña"
           disabled={loading}
+          className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         />
       </div>
 
       <div>
-        <Label>Confirmar Contraseña</Label>
+        <Label className="block text-sm font-medium text-gray-700 mb-2">Confirmar Contraseña</Label>
         <Input 
           type="password" 
           name="confirmPassword" 
@@ -146,16 +149,17 @@ export function RegisterForm() {
           onChange={handleChange}
           placeholder="Confirma tu contraseña"
           disabled={loading}
+          className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
         />
       </div>
 
       <div>
-        <Label>Ciclo Formativo</Label>
+        <Label className="block text-sm font-medium text-gray-700 mb-2">Ciclo Formativo</Label>
         <select
           name="cicloFormativo"
           value={form.cicloFormativo}
           onChange={handleChange}
-          className="w-full rounded-md border border-gray-300 p-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white"
           disabled={loading}
         >
           <option value="">Selecciona un ciclo</option>
@@ -168,15 +172,15 @@ export function RegisterForm() {
 
       <Button 
         type="submit" 
-        className="w-full"
+        className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg transition duration-200 ease-in-out transform hover:scale-105 cursor-pointer"
         disabled={loading}
       >
         {loading ? 'Registrando...' : 'Registrarse'}
       </Button>
 
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-center text-sm text-gray-600 mt-4">
         ¿Ya tienes cuenta?{' '}
-        <a href="/login" className="text-indigo-600 hover:text-indigo-700 font-semibold">
+        <a href="/login" className="text-blue-600 hover:text-blue-700 font-semibold">
           Inicia sesión
         </a>
       </p>
