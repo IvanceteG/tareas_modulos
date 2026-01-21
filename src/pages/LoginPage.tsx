@@ -1,3 +1,5 @@
+import { Button } from "../components/ui/button";
+
 export default function LoginPage() {
     return (
         <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
@@ -41,12 +43,10 @@ export default function LoginPage() {
                         />
                     </div>
 
-                    <button
-                        type="submit"
-                        className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg transition duration-200 ease-in-out transform hover:scale-105 cursor-pointer"
-                    >
+                    <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg transition duration-200 ease-in-out transform hover:scale-105 cursor-pointer">
                         Iniciar Sesión
-                    </button>
+                    </Button>
+                   
                 </form>
 
                 <div className="mt-6 text-center">

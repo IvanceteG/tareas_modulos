@@ -44,3 +44,18 @@ export interface Tarea {
 }
 
 export type CicloFormativo = 'DAW' | 'DAM' | 'ASIX' | 'SMR'; /** Aquí van todos los ciclos disponibles para cada estudiante */
+
+export interface Cicle {
+  id: string;
+  nom: string;
+  grau: 'Superior' | 'Mitjà';
+  familia: string;
+}
+
+export interface ModulPublic {
+  id: string;
+  nom: string;
+  curs: 1 | 2;
+  hores: number;
+  cicleId: string;
+}

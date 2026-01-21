@@ -1,0 +1,34 @@
+import React from 'react';
+import { type Cicle } from '../types/index';
+
+interface CicleSelectorProps {
+  cicles: Cicle[];
+  selectedCicleId: string | null;
+  onSelect: (id: string) => void;
+}
+
+export const CicleSelector: React.FC<CicleSelectorProps> = ({ 
+  cicles, 
+  selectedCicleId, 
+  onSelect 
+}) => {
+  return (
+    <div className="mb-8">
+      <label className="block text-sm font-medium text-gray-700 mb-3">
+        Selecciona un ciclo formativo
+      </label>
+      <select
+        value={selectedCicleId || ''}
+        onChange={(e) => onSelect(e.target.value)}
+        className="w-full md:w-auto min-w-[300px] px-4 py-2.5 bg-white border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-900"
+      >
+        <option value="">-- Elige un ciclo --</option>
+        {cicles.map(cicle => (
+          <option key={cicle.id} value={cicle.id}>
+            {cicle.nom} ({cicle.grau})
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+};
