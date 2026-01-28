@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 // Importamos el hook useAuth para acceder al contexto de autenticación
 import { useAuth } from "../../contexts/AuthContext";
+import { Button } from "../ui/button";
 
 export function Header() {
   // Obtenemos el usuario actual y la función logout del contexto
@@ -25,13 +26,17 @@ export function Header() {
           {!user ? (
             <>
               {/* Enlace a Login */}
-              <Link to="/login" className="text-gray-700 hover:text-indigo-600">
-                Login
+              <Link to="/login" className="text-gray-700">
+                <Button className="border-2 bg-gray-300 hover:scale-115 transition-transform">
+                  Login
+                </Button>
               </Link>
               
               {/* Enlace a Registro */}
-              <Link to="/register" className="text-gray-700 hover:text-indigo-600">
-                Registro
+              <Link to="/register" className="text-gray-700">
+                <Button className="border-2 bg-gray-300 hover:scale-115 transition-transform">
+                  Registrarse
+                </Button>
               </Link>
             </>
           ) : (
@@ -40,7 +45,7 @@ export function Header() {
               {/* SI EL USUARIO ES ESTUDIANTE */}
               {/* Solo muestra este enlace si el rol es "estudiante" */}
               {user.role === "estudiante" && (
-                <Link to="/estudiante" className="text-gray-700 hover:text-indigo-600">
+                <Link to="/estudiante" className="text-gray-700">
                   Mi Dashboard
                 </Link>
               )}
