@@ -2,6 +2,7 @@ export interface Usuario {
   id: string;
   nombre: string;
   email: string;
+  password: string;
   cicloFormativo: string;
   rol: "estudiante" | "administrador";
   /** Completamos toda la información que tendrá el usuario */

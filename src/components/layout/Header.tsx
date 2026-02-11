@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 // Importamos el hook useAuth para acceder al contexto de autenticación
 import { useAuth } from "../../contexts/AuthContext";
 import { Button } from "../ui/button";
+import LogoutButton from "../auth/LogoutButton";
 
 export function Header() {
   // Obtenemos el usuario actual y la función logout del contexto
@@ -38,6 +39,7 @@ export function Header() {
                   Registrarse
                 </Button>
               </Link>
+              <LogoutButton />
             </>
           ) : (
             // SI HAY USUARIO (está autenticado)
