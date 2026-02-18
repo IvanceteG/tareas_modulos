@@ -11,8 +11,11 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (user?.role === "estudiante"){
-      navigate("/estudiante");
+
+      navigate("/estudiante/modulos");
+
     } else if (user?.role === "admin"){
+
       navigate("/admin");
     }
   }, [user]);

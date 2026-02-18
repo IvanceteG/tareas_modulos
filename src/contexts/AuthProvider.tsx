@@ -30,6 +30,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
       localStorage.setItem("usuarios", JSON.stringify(usuarios));
     }
+
+    // Crear módulos iniciales si no existen
+    const modulosExistentes = JSON.parse(localStorage.getItem("modulos") || "[]");
+    if (modulosExistentes.length === 0) {
+      const modulosIniciales = [
+        { id: "mod-1", nombre: "Desarrollo Web en Entorno Cliente", curso: 2, cicloFormativo: "DAW" },
+        { id: "mod-2", nombre: "Desarrollo Web en Entorno Servidor", curso: 2, cicloFormativo: "DAW" },
+        { id: "mod-3", nombre: "Despliegue de Aplicaciones Web", curso: 2, cicloFormativo: "DAW" },
+        { id: "mod-4", nombre: "Diseño de Interfaces Web", curso: 2, cicloFormativo: "DAW" },
+        { id: "mod-5", nombre: "Programación", curso: 1, cicloFormativo: "DAW" },
+        { id: "mod-6", nombre: "Bases de Datos", curso: 1, cicloFormativo: "DAW" },
+        { id: "mod-7", nombre: "Lenguajes de Marcas", curso: 1, cicloFormativo: "DAW" },
+        { id: "mod-8", nombre: "Programación Multimedia y Dispositivos Móviles", curso: 2, cicloFormativo: "DAM" },
+        { id: "mod-9", nombre: "Programación de Servicios y Procesos", curso: 2, cicloFormativo: "DAM" },
+        { id: "mod-10", nombre: "Sistemas de Gestión Empresarial", curso: 2, cicloFormativo: "DAM" },
+        { id: "mod-11", nombre: "Programación", curso: 1, cicloFormativo: "DAM" },
+        { id: "mod-12", nombre: "Bases de Datos", curso: 1, cicloFormativo: "DAM" },
+        { id: "mod-13", nombre: "Administración de Sistemas Operativos", curso: 2, cicloFormativo: "ASIX" },
+        { id: "mod-14", nombre: "Seguridad y Alta Disponibilidad", curso: 2, cicloFormativo: "ASIX" },
+        { id: "mod-15", nombre: "Implantación de Sistemas Operativos", curso: 1, cicloFormativo: "ASIX" },
+        { id: "mod-16", nombre: "Redes Locales", curso: 1, cicloFormativo: "SMR" },
+        { id: "mod-17", nombre: "Sistemas Operativos en Red", curso: 2, cicloFormativo: "SMR" },
+        { id: "mod-18", nombre: "Seguridad Informática", curso: 2, cicloFormativo: "SMR" },
+      ];
+      localStorage.setItem("modulos", JSON.stringify(modulosIniciales));
+    }
   }, []);
 
   const login = async (email: string, password: string) => {
