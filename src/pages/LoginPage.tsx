@@ -1,10 +1,6 @@
-<<<<<<< HEAD
-import { Button } from "../components/ui/button";
-=======
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
->>>>>>> historia5
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -14,25 +10,17 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
 
   useEffect(() => {
-    if (user?.role === "estudiante"){
+    if (user?.role === "estudiante") {
       navigate("/EstudianteDashboard");
-    } else if (user?.role === "admin"){
+    } else if (user?.role === "admin") {
       navigate("/AdminDashboard");
     }
   }, [user]);
 
-<<<<<<< HEAD
-                    <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg transition duration-200 ease-in-out transform hover:scale-105 cursor-pointer">
-                        Iniciar Sesión
-                    </Button>
-                   
-                </form>
-=======
   const handleSubmit = async (e: any) => {
     e.preventDefault();
     await login(email, password);
   };
->>>>>>> historia5
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
