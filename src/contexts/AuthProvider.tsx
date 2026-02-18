@@ -1,5 +1,5 @@
 import { useState, useEffect, type ReactNode } from "react";
-import { AuthContext, type User, type AuthContextType } from "./AuthContext";
+import { AuthContext, type User } from "./AuthContext";
 import { LocalStorageUsuarioRepository } from "../data/repositories/LocalStorageUsuarioRepository";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -9,11 +9,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const usuarioRepo = new LocalStorageUsuarioRepository();
 
-  // Recuperar sesión al recargar
   useEffect(() => {
+    // Recuperar sesión
     const sessionUser = localStorage.getItem("sessionUser");
     if (sessionUser) {
       setUser(JSON.parse(sessionUser));
+    }
+
+    // Crear admin fijo si no existe
+    const usuarios = JSON.parse(localStorage.getItem("usuarios") || "[]");
+    const adminExiste = usuarios.find((u: any) => u.email === "admin@admin.com");
+    if (!adminExiste) {
+      usuarios.push({
+        id: "admin-1",
+        nombre: "Admin",
+        email: "admin@admin.com",
+        password: "admin123",
+        cicloFormativo: "DAW",
+        rol: "administrador"
+      });
+      localStorage.setItem("usuarios", JSON.stringify(usuarios));
     }
   }, []);
 
@@ -52,17 +67,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  const value: AuthContextType = {
-    user,
-    login,
-    logout,
-    isAuthenticated: !!user,
-    isLoading,
-    error
-  };
-
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider value={{
+      user,
+      login,
+      logout,
+      isAuthenticated: !!user,
+      isLoading,
+      error
+    }}>
       {children}
     </AuthContext.Provider>
   );
