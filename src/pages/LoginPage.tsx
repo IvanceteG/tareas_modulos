@@ -11,9 +11,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (user?.role === "estudiante"){
-      navigate("/EstudianteDashboard");
+      navigate("/estudiante");
     } else if (user?.role === "admin"){
-      navigate("/AdminDashboard");
+      navigate("/admin");
     }
   }, [user]);
 
