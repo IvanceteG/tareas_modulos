@@ -3,7 +3,7 @@ import type { UsuarioRepository } from "../../types/repositories";
 import { getFromLocalStorage, setToLocalStorage, generateId } from "./LocalStorageHelper";
 
 export class LocalStorageUsuarioRepository implements UsuarioRepository<Usuario> {
-  private key = 'usuarios';
+  private key = "usuarios";
 
   async getAll(): Promise<Usuario[]> {
     return getFromLocalStorage<Usuario>(this.key);
@@ -19,7 +19,7 @@ export class LocalStorageUsuarioRepository implements UsuarioRepository<Usuario>
     return usuarios.find(u => u.email === email);
   }
 
-  async create(item: Omit<Usuario, 'id'>): Promise<Usuario> {
+  async create(item: Omit<Usuario, "id">): Promise<Usuario> {
     const usuarios = await this.getAll();
     const nuevo: Usuario = { ...item, id: generateId() };
     usuarios.push(nuevo);

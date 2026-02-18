@@ -14,9 +14,11 @@ export interface User {
 // Estructura del contexto que compartiremos en toda la app
 export interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string, role: UserRole) => void;
+  login: (email: string, password: string) => Promise<void>; // ✅ CANVI 1
   logout: () => void;
+  isAuthenticated: boolean; // ✅ CANVI 2
   isLoading: boolean;
+  error: string | null; // ✅ CANVI 3
 }
 
 // Creamos el contexto con undefined por defecto
@@ -29,7 +31,7 @@ export function useAuth() {
   if (!context) {
     throw new Error(
       "useAuth debe usarse dentro de un componente envuelto por <AuthProvider>"
-    );
+  );
   }
 
   return context;

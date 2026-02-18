@@ -1,66 +1,74 @@
+<<<<<<< HEAD
 import { Button } from "../components/ui/button";
+=======
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../contexts/AuthContext";
+>>>>>>> historia5
 
 export default function LoginPage() {
-    return (
-        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-            <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-8">
-                <h1 className="text-3xl font-bold text-gray-800 text-center mb-8">
-                    Iniciar Sesión
-                </h1>
+  const navigate = useNavigate();
+  const { login, error, user } = useAuth();
 
-                <form className="space-y-6">
-                    <div className="form-group">
-                        <label
-                            htmlFor="email"
-                            className="block text-sm font-medium text-gray-700 mb-2"
-                        >
-                            Correo Electrónico
-                        </label>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="tu@email.com"
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
-                            required
-                        />
-                    </div>
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-                    <div className="form-group">
-                        <label
-                            htmlFor="password"
-                            className="block text-sm font-medium text-gray-700 mb-2"
-                        >
-                            Contraseña
-                        </label>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Contraseña"
-                            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition"
-                            required
-                        />
-                    </div>
+  useEffect(() => {
+    if (user?.role === "estudiante"){
+      navigate("/EstudianteDashboard");
+    } else if (user?.role === "admin"){
+      navigate("/AdminDashboard");
+    }
+  }, [user]);
 
+<<<<<<< HEAD
                     <Button className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-lg transition duration-200 ease-in-out transform hover:scale-105 cursor-pointer">
                         Iniciar Sesión
                     </Button>
                    
                 </form>
+=======
+  const handleSubmit = async (e: any) => {
+    e.preventDefault();
+    await login(email, password);
+  };
+>>>>>>> historia5
 
-                <div className="mt-6 text-center">
-                    <p className="text-sm text-gray-600">
-                        ¿No tienes cuenta?{" "}
-                        <a
-                            href="/register"
-                            className="text-indigo-600 hover:text-indigo-700 font-semibold transition"
-                        >
-                            Regístrate aquí
-                        </a>
-                    </p>
-                </div>
-            </div>
-        </div>
-    );
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="bg-white rounded-lg shadow-lg max-w-md w-full p-8">
+        <h1 className="text-3xl font-bold text-center mb-8">Iniciar Sesión</h1>
+
+        {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+
+        <form className="space-y-6" onSubmit={handleSubmit}>
+          <div>
+            <label className="block mb-2">Correo Electrónico</label>
+            <input
+              type="email"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              className="w-full px-4 py-2 border rounded-lg"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block mb-2">Contraseña</label>
+            <input
+              type="password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              className="w-full px-4 py-2 border rounded-lg"
+              required
+            />
+          </div>
+
+          <button type="submit" className="w-full bg-indigo-600 text-white py-2 rounded-lg">
+            Iniciar Sesión
+          </button>
+        </form>
+      </div>
+    </div>
+  );
 }

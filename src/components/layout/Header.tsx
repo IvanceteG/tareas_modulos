@@ -2,6 +2,8 @@
 import { Link } from "react-router-dom";
 // Importamos el hook useAuth para acceder al contexto de autenticación
 import { useAuth } from "../../contexts/AuthContext";
+import { Button } from "../ui/button";
+import LogoutButton from "../auth/LogoutButton";
 
 export function Header() {
   // Obtenemos el usuario actual y la función logout del contexto
@@ -21,26 +23,14 @@ export function Header() {
         {/* Navegación con los enlaces */}
         <nav className="flex gap-4">
           
-          {/* SI NO HAY USUARIO (no está autenticado) */}
-          {!user ? (
-            <>
-              {/* Enlace a Login */}
-              <Link to="/login" className="text-gray-700 hover:text-indigo-600">
-                Login
-              </Link>
-              
-              {/* Enlace a Registro */}
-              <Link to="/register" className="text-gray-700 hover:text-indigo-600">
-                Registro
-              </Link>
-            </>
-          ) : (
+          {user && (
+           
             // SI HAY USUARIO (está autenticado)
             <>
               {/* SI EL USUARIO ES ESTUDIANTE */}
               {/* Solo muestra este enlace si el rol es "estudiante" */}
               {user.role === "estudiante" && (
-                <Link to="/estudiante" className="text-gray-700 hover:text-indigo-600">
+                <Link to="/estudiante" className="text-gray-700">
                   Mi Dashboard
                 </Link>
               )}
