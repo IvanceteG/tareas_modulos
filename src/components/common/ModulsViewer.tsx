@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { CicleSelector } from './CicleSelector';
+import { CicleSelector } from '../CicleSelector';
 import { ModulList } from './ModulList';
-import { ModulsORM } from '../types/orm'; // Ajusta según dónde pongas el ORM
-import { type Cicle, type ModulPublic } from '../types/index'; // Ruta corregida
+import { ModulsORM } from '../../types/orm'; // Ajusta según dónde pongas el ORM
+import { type Cicle, type ModulPublic } from '../../types/index'; // Ruta corregida
 
 export const ModulsViewer: React.FC = () => {
   const [selectedCicleId, setSelectedCicleId] = useState<string | null>(null);
