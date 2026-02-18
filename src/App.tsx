@@ -8,6 +8,7 @@ import RegisterPage from './pages/RegisterPage'
 import EstudianteDashboard from './pages/EstudianteDashboard'
 import AdminDashboard from './pages/AdminDashboard'
 import ProtectedRoute from './components/auth/ProtectedRoute'
+import ModulsEstudiant from './components/common/ModulsEstudiant'
 
 // Componente principal de la aplicación
 function App() {
@@ -42,7 +43,9 @@ function App() {
             path="/estudiante/modulos"
             element={
               <ProtectedRoute role="estudiante">
-                <div>Módulos del estudiante (próximamente)</div>
+                <div className="max-w-6xl mx-auto px-6 py-8">
+                  <ModulsEstudiant />
+                </div>
               </ProtectedRoute>
             }
           />
