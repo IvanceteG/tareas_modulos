@@ -28,7 +28,7 @@ export default function LoginPage() {
 
     localStorage.setItem("sessionUser", JSON.stringify(usuario));
 
-    navigate("/home");
+    navigate("/EstudianteDashboard");
   };
 
   return (

@@ -23,25 +23,8 @@ export function Header() {
         {/* Navegación con los enlaces */}
         <nav className="flex gap-4">
           
-          {/* SI NO HAY USUARIO (no está autenticado) */}
-          {!user ? (
-            <>
-              {/* Enlace a Login */}
-              <Link to="/login" className="text-gray-700">
-                <Button className="border-2 bg-gray-300 hover:scale-115 transition-transform">
-                  Login
-                </Button>
-              </Link>
-              
-              {/* Enlace a Registro */}
-              <Link to="/register" className="text-gray-700">
-                <Button className="border-2 bg-gray-300 hover:scale-115 transition-transform">
-                  Registrarse
-                </Button>
-              </Link>
-              <LogoutButton />
-            </>
-          ) : (
+          {user && (
+           
             // SI HAY USUARIO (está autenticado)
             <>
               {/* SI EL USUARIO ES ESTUDIANTE */}
