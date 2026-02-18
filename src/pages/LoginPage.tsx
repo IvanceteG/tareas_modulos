@@ -1,34 +1,21 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { LocalStorageUsuarioRepository } from "../data/repositories/LocalStorageUsuarioRepository";
+import { useAuth } from "../contexts/AuthContext";
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const usuarioRepo = new LocalStorageUsuarioRepository();
+  const { login, error, user } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (user) navigate("/EstudianteDashboard");
+  }, [user]);
 
   const handleSubmit = async (e: any) => {
     e.preventDefault();
-    setError(null);
-
-    const usuario = await usuarioRepo.getByEmail(email);
-
-    if (!usuario) {
-      setError("El usuario no existe");
-      return;
-    }
-
-    if (usuario.password !== password) {
-      setError("Contraseña incorrecta");
-      return;
-    }
-
-    localStorage.setItem("sessionUser", JSON.stringify(usuario));
-
-    navigate("/EstudianteDashboard");
+    await login(email, password);
   };
 
   return (
