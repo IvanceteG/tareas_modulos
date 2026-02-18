@@ -1,6 +1,7 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { AuthContext, type User } from "./AuthContext";
 import { LocalStorageUsuarioRepository } from "../data/repositories/LocalStorageUsuarioRepository";
+import { inicializarTareasMock } from "../data/mockData";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -13,7 +14,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Recuperar sesión
     const sessionUser = localStorage.getItem("sessionUser");
     if (sessionUser) {
-      setUser(JSON.parse(sessionUser));
+      const userRecuperado: User = JSON.parse(sessionUser);
+      setUser(userRecuperado);
+      // También inyectamos tareas si es estudiante (por si recarga sin hacer login)
+      if (userRecuperado.role === "estudiante") {
+        inicializarTareasMock(userRecuperado.id);
+      }
     }
 
     // Crear admin fijo si no existe
@@ -85,6 +91,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     localStorage.setItem("sessionUser", JSON.stringify(userMapeado));
     setUser(userMapeado);
+
+    // Si es estudiante, inyectar las tareas mock con su ID real (solo la primera vez)
+    if (userMapeado.role === "estudiante") {
+      inicializarTareasMock(userMapeado.id);
+    }
+
     setIsLoading(false);
   };
 

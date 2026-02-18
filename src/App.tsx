@@ -9,6 +9,7 @@ import EstudianteDashboard from './pages/EstudianteDashboard'
 import AdminDashboard from './pages/AdminDashboard'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import ModulsEstudiant from './components/common/modulos/ModulsEstudiant'
+import ModulDetallPage from './pages/ModulDetallPage'
 
 // Componente principal de la aplicación
 function App() {
@@ -60,6 +61,16 @@ function App() {
               </ProtectedRoute>
             }
           />
+          {/* RUTA DETALL MÒDUL - estudiante ve sus tareas */}
+          <Route
+            path="/estudiante/modulos/:moduloEstudianteId"
+            element={
+              <ProtectedRoute role="estudiante">
+                <ModulDetallPage />
+              </ProtectedRoute>
+            }
+          />
+
           {/* Ruta futura para módulos del admin */}
           <Route
             path="/admin/modulos"

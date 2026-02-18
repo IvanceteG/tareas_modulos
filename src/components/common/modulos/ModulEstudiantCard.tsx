@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import type { Modulo, ModuloEstudiante } from "../../types";
+import type { Modulo, ModuloEstudiante } from "../../../types";
 
 interface ModulCardProps {
   modulo: Modulo;
