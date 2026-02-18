@@ -10,10 +10,10 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
 
   useEffect(() => {
-    if (user?.role === "estudiante") {
-      navigate("/EstudianteDashboard");
-    } else if (user?.role === "admin") {
-      navigate("/AdminDashboard");
+    if (user?.role === "estudiante"){
+      navigate("/estudiante");
+    } else if (user?.role === "admin"){
+      navigate("/admin");
     }
   }, [user]);
 
