@@ -8,7 +8,7 @@ import RegisterPage from './pages/RegisterPage'
 import EstudianteDashboard from './pages/EstudianteDashboard'
 import AdminDashboard from './pages/AdminDashboard'
 import ProtectedRoute from './components/auth/ProtectedRoute'
-import ModulsEstudiant from './components/common/ModulsEstudiant'
+import ModulsEstudiant from './components/common/modulos/ModulsEstudiant'
 
 // Componente principal de la aplicación
 function App() {

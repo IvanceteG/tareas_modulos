@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useAuth } from "../../contexts/AuthContext";
-import { LocalStorageModuloRepository } from "../../data/repositories/LocalStorageModuloRepository";
-import { LocalStorageModuloEstudianteRepository } from "../../data/repositories/LocalStorageModuloEstudianteRepository";
-import { LocalStorageUsuarioRepository } from "../../data/repositories/LocalStorageUsuarioRepository";
-import type { Modulo, ModuloEstudiante } from "../../types";
+import { useAuth } from "../../../contexts/AuthContext";
+import { LocalStorageModuloRepository } from "../../../data/repositories/LocalStorageModuloRepository";
+import { LocalStorageModuloEstudianteRepository } from "../../../data/repositories/LocalStorageModuloEstudianteRepository";
+import { LocalStorageUsuarioRepository } from "../../../data/repositories/LocalStorageUsuarioRepository";
+import type { Modulo, ModuloEstudiante } from "../../../types";
 import ModulEstudiantCard from "./ModulEstudiantCard";
 import FiltreModuls from "./FiltreModuls";
 
