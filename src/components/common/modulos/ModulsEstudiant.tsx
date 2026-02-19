@@ -18,6 +18,7 @@ export default function ModulsEstudiant() {
   const [isLoading, setIsLoading] = useState(true);
   const [cicleFormatiu, setCicleFormatiu] = useState<string>("");
   const [filtreCurs, setFiltreCurs] = useState<"tots" | 1 | 2>("tots");
+  const [filtreEstat, setFiltreEstat] = useState<"tots" | ModuloEstudiante["estado"]>("tots");
   const [ordenacio, setOrdenacio] = useState<"nom" | "curs" | "estat" | "nota">("nom");
 
   const modulRepo = new LocalStorageModuloRepository();
@@ -54,9 +55,11 @@ export default function ModulsEstudiant() {
     }
   };
 
+  // Aplicar filtros combinados
   const modulsFiltrats = moduls.filter((m) => {
-    if (filtreCurs === "tots") return true;
-    return m.modulo.curso === filtreCurs;
+    if (filtreCurs !== "tots" && m.modulo.curso !== filtreCurs) return false;
+    if (filtreEstat !== "tots" && m.moduloEstudiante.estado !== filtreEstat) return false;
+    return true;
   });
 
   const estadoOrdre: Record<ModuloEstudiante["estado"], number> = {
@@ -103,15 +106,17 @@ export default function ModulsEstudiant() {
 
       <FiltreModuls
         filtreCurs={filtreCurs}
+        filtreEstat={filtreEstat}
         ordenacio={ordenacio}
         onFiltreCursChange={setFiltreCurs}
+        onFiltreEstatChange={setFiltreEstat}
         onOrdenacioChange={setOrdenacio}
       />
 
       {modulsOrdenats.length === 0 ? (
         <div className="text-center py-16 text-gray-400">
           <p className="text-lg">No hay módulos para mostrar</p>
-          <p className="text-sm mt-1">Prueba a cambiar el filtro de curso</p>
+          <p className="text-sm mt-1">Prueba a cambiar los filtros</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

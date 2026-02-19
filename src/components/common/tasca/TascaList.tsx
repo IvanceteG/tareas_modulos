@@ -1,8 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import type { Tarea } from "../../../types";
 import { LocalStorageTareaRepository } from "../../../data/repositories/LocalStorageTareaRepository";
 import TascaCard from "./TascaCard";
 import TascaForm from "./TascaForm";
+import FiltreTasques from "./FiltreTasques";
 import { ESTATS_TASCA } from "./EstatSelector";
 import { Plus, ClipboardX } from "lucide-react";
 
@@ -18,6 +19,13 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
   const [formObert, setFormObert] = useState(false);
   const [tareaEditant, setTareaEditant] = useState<Tarea | undefined>(undefined);
 
+  // Filtros y ordenación
+  const [filtreEstat, setFiltreEstat] = useState<"tots" | Tarea["estado"]>("tots");
+  const [dataInici, setDataInici] = useState("");
+  const [dataFi, setDataFi] = useState("");
+  const [ordenacio, setOrdenacio] = useState<"fechaCreacion" | "fechaVencimiento" | "estado" | "titulo" | "nota">("fechaCreacion");
+  const [direccio, setDireccio] = useState<"asc" | "desc">("desc");
+
   const tareaRepo = new LocalStorageTareaRepository();
 
   const carregarTareas = useCallback(async () => {
@@ -29,7 +37,7 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
       setTareas(delEstudiant);
     } catch (err) {
       console.error("Error cargando tareas:", err);
-      setError("No s'han pogut carregar les tasques. Torna-ho a intentar.");
+      setError("No s'han pogut carregar les tasques.");
     } finally {
       setIsLoading(false);
     }
@@ -51,9 +59,7 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
         await tareaRepo.update(tareaEditant.id, dades);
       } else {
         await tareaRepo.create({
-          ...dades,
-          moduloId,
-          estudianteId,
+          ...dades, moduloId, estudianteId,
           fechaCreacion: new Date().toISOString(),
         });
       }
@@ -61,7 +67,7 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
       await carregarTareas();
     } catch (err) {
       console.error("Error guardando tarea:", err);
-      setError("Error en guardar la tasca. Torna-ho a intentar.");
+      setError("Error en guardar la tasca.");
     }
   };
 
@@ -71,7 +77,7 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
       await carregarTareas();
     } catch (err) {
       console.error("Error eliminando tarea:", err);
-      setError("Error en eliminar la tasca. Torna-ho a intentar.");
+      setError("Error en eliminar la tasca.");
     }
   };
 
@@ -80,11 +86,59 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
     setTareas((prev) => prev.map((t) => (t.id === id ? { ...t, estado: nouEstat } : t)));
   };
 
-  // Actualiza la nota de una tarea
   const handleCanviNota = async (id: string, nota: number | undefined) => {
     await tareaRepo.update(id, { nota });
     setTareas((prev) => prev.map((t) => (t.id === id ? { ...t, nota } : t)));
   };
+
+  // Filtrado y ordenación con useMemo
+  const tareasFiltrades = useMemo(() => {
+    let result = [...tareas];
+
+    // Filtro por estado
+    if (filtreEstat !== "tots") {
+      result = result.filter((t) => t.estado === filtreEstat);
+    }
+
+    // Filtro por fecha inicio
+    if (dataInici) {
+      result = result.filter((t) => new Date(t.fechaCreacion) >= new Date(dataInici));
+    }
+
+    // Filtro por fecha fin
+    if (dataFi) {
+      result = result.filter((t) => new Date(t.fechaCreacion) <= new Date(dataFi + "T23:59:59"));
+    }
+
+    // Ordenación
+    const estatOrdre: Record<Tarea["estado"], number> = {
+      "pendiente": 0, "en-progreso": 1, "completada": 2,
+    };
+
+    result.sort((a, b) => {
+      let comp = 0;
+      switch (ordenacio) {
+        case "fechaCreacion":
+          comp = new Date(a.fechaCreacion).getTime() - new Date(b.fechaCreacion).getTime();
+          break;
+        case "fechaVencimiento":
+          comp = (new Date(a.fechaVencimiento || "9999").getTime()) - (new Date(b.fechaVencimiento || "9999").getTime());
+          break;
+        case "estado":
+          comp = estatOrdre[a.estado] - estatOrdre[b.estado];
+          break;
+        case "titulo":
+          comp = a.titulo.localeCompare(b.titulo);
+          break;
+        case "nota":
+          comp = (a.nota ?? -1) - (b.nota ?? -1);
+          break;
+      }
+      return direccio === "asc" ? comp : -comp;
+    });
+
+    return result;
+  }, [tareas, filtreEstat, dataInici, dataFi, ordenacio, direccio]);
 
   const comptadors = (["pendiente", "en-progreso", "completada"] as Tarea["estado"][]).map(
     (estat) => ({
@@ -130,21 +184,39 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
         </button>
       </div>
 
+      {/* Filtros de tareas */}
+      <FiltreTasques
+        filtreEstat={filtreEstat}
+        dataInici={dataInici}
+        dataFi={dataFi}
+        ordenacio={ordenacio}
+        direccio={direccio}
+        onFiltreEstatChange={setFiltreEstat}
+        onDataIniciChange={setDataInici}
+        onDataFiChange={setDataFi}
+        onOrdenacioChange={setOrdenacio}
+        onDireccioChange={setDireccio}
+      />
+
       {error && (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
           {error}
         </div>
       )}
 
-      {tareas.length === 0 ? (
+      {tareasFiltrades.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-gray-400">
           <ClipboardX size={40} className="mb-3 opacity-40" />
-          <p className="text-base font-medium">Encara no hi ha tasques</p>
-          <p className="text-sm mt-1">Crea la teva primera tasca amb el botó de dalt</p>
+          <p className="text-base font-medium">
+            {tareas.length === 0 ? "Encara no hi ha tasques" : "No hay tareas con estos filtros"}
+          </p>
+          <p className="text-sm mt-1">
+            {tareas.length === 0 ? "Crea la teva primera tasca amb el botó de dalt" : "Prueba a cambiar los filtros"}
+          </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {tareas.map((tarea) => (
+          {tareasFiltrades.map((tarea) => (
             <TascaCard
               key={tarea.id}
               tarea={tarea}
