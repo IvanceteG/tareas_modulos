@@ -133,6 +133,14 @@ export function RegisterForm() {
       <Button type="submit" disabled={loading} className="w-full bg-indigo-600 text-white">
         {loading ? "Registrando..." : "Registrarse"}
       </Button>
+      <p className="text-center text-sm text-gray-500 mt-4">
+        {/* el entrecomillado de aqui sirve para hacer un espacio */}
+        ¿Tienes cuenta?{" "} 
+        <a href="/login" className="text-indigo-600 font-medium hover:underline">
+          Inicia sesión
+        </a>
+      </p>
+
     </form>
   );
 }
