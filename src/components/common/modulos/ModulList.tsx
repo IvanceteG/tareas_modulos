@@ -1,5 +1,5 @@
 import React from 'react';
-import { type ModulPublic } from '../../types/index';
+import { type ModulPublic } from '../../../types/index';
 
 interface ModulListProps {
   moduls: ModulPublic[];

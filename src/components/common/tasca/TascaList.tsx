@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import type { Tarea } from "../../types";
-import { LocalStorageTareaRepository } from "../../data/repositories/LocalStorageTareaRepository";
+import type { Tarea } from "../../../types";
+import { LocalStorageTareaRepository } from "../../../data/repositories/LocalStorageTareaRepository";
 import TascaCard from "./TascaCard";
 import TascaForm from "./TascaForm";
 import { ESTATS_TASCA } from "./EstatSelector";

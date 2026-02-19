@@ -4,7 +4,7 @@ import { useAuth } from "../contexts/AuthContext";
 import { LocalStorageModuloEstudianteRepository } from "../data/repositories/LocalStorageModuloEstudianteRepository";
 import { LocalStorageModuloRepository } from "../data/repositories/LocalStorageModuloRepository";
 import type { Modulo, ModuloEstudiante } from "../types";
-import TascaList from "../components/tasca/TascaList";
+import TascaList from "../components/common/tasca/TascaList";
 import { ArrowLeft, BookOpen, Star } from "lucide-react";
 
 // Colores y etiquetas del estado del módulo

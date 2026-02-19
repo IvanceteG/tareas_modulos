@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import type { Tarea } from "../../types";
+import type { Tarea } from "../../../types";
 import { X } from "lucide-react";
 
 // Props que recibe el formulario

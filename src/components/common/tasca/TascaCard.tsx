@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Tarea } from "../../types";
+import type { Tarea } from "../../../types";
 import { Pencil, Trash2, Calendar, ClipboardList, Star } from "lucide-react";
 import EstatSelector, { ESTATS_TASCA } from "./EstatSelector";
 

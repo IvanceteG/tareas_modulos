@@ -1,4 +1,4 @@
-import type { Tarea } from "../../types";
+import type { Tarea } from "../../../types";
 import { Clock, Loader, CheckCircle2, ChevronDown } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 
