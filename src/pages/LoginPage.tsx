@@ -58,6 +58,12 @@ export default function LoginPage() {
           <button type="submit" className="w-full bg-indigo-600 text-white py-2 rounded-lg">
             Iniciar Sesión
           </button>
+          <p className="text-center text-sm text-gray-500 mt-4">
+            ¿No tienes cuenta?{" "}
+            <a href="/register" className="text-indigo-600 font-medium hover:underline">
+              Regístrate
+            </a>
+          </p>
         </form>
       </div>
     </div>
