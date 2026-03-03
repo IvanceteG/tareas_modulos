@@ -748,13 +748,3 @@ Durant el desenvolupament es van detectar i corregir els errors següents:
 | `GestioNotesModul.tsx` | Repositori instanciat dins del component | Idem | Mogut fora com a singleton |
 | `TascaList.tsx` | Repositori instanciat dins del component | Idem | Mogut fora com a singleton |
 | `RegisterForm.tsx` | Tres repositoris instanciats dins del component | Idem | Moguts fora com a singletons |
-
----
-
-## 🔮 Fase 2 — Backend
-
-La Fase 2 preveu migrar la persistència de LocalStorage a una API REST amb Express + MongoDB. Gràcies al patró repositori, la migració es limitarà a:
-
-1. Crear noves classes `ApiUsuarioRepository`, `ApiModuloRepository`, etc.
-2. Substituir les instàncies als fitxers que les usen (una línia per fitxer).
-3. Cap component de la UI haurà de canviar.
