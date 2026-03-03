@@ -12,6 +12,11 @@ interface ModulAmbEstat {
   moduloEstudiante: ModuloEstudiante;
 }
 
+// Instancias únicas fuera del componente
+const modulRepo = new LocalStorageModuloRepository();
+const modulEstudiantRepo = new LocalStorageModuloEstudianteRepository();
+const usuarioRepo = new LocalStorageUsuarioRepository();
+
 export default function ModulsEstudiant() {
   const { user } = useAuth();
   const [moduls, setModuls] = useState<ModulAmbEstat[]>([]);
@@ -20,10 +25,6 @@ export default function ModulsEstudiant() {
   const [filtreCurs, setFiltreCurs] = useState<"tots" | 1 | 2>("tots");
   const [filtreEstat, setFiltreEstat] = useState<"tots" | ModuloEstudiante["estado"]>("tots");
   const [ordenacio, setOrdenacio] = useState<"nom" | "curs" | "estat" | "nota">("nom");
-
-  const modulRepo = new LocalStorageModuloRepository();
-  const modulEstudiantRepo = new LocalStorageModuloEstudianteRepository();
-  const usuarioRepo = new LocalStorageUsuarioRepository();
 
   useEffect(() => {
     if (!user) return;

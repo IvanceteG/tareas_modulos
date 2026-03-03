@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 
 export default function HomePage() {
   return (
@@ -10,18 +11,18 @@ export default function HomePage() {
           Gestiona tus módulos y tareas
         </p>
         <div className="flex gap-4 justify-center">
-          <a
-            href="/login"
+          <Link
+            to="/login"
             className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-8 py-3 rounded-lg transition"
           >
             Iniciar Sesión
-          </a>
-          <a
-            href="/register"
+          </Link>
+          <Link
+            to="/register"
             className="bg-white hover:bg-gray-50 text-indigo-600 font-semibold px-8 py-3 rounded-lg border-2 border-indigo-600 transition"
           >
             Registrarse
-          </a>
+          </Link>
         </div>
       </div>
     </div>

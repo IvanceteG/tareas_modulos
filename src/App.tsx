@@ -71,12 +71,12 @@ function App() {
             }
           />
 
-          {/* Ruta futura para módulos del admin */}
+          {/* Ruta de gestió de mòduls per admin - integrada al dashboard */}
           <Route
             path="/admin/modulos"
             element={
               <ProtectedRoute role="admin">
-                <div>Módulos del admin (próximamente)</div>
+                <AdminDashboard />
               </ProtectedRoute>
             }
           />

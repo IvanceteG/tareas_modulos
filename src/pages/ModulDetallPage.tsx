@@ -22,6 +22,10 @@ const estatLabels: Record<ModuloEstudiante["estado"], string> = {
   pendiente: "Pendiente",
 };
 
+// Instancias únicas fuera del componente
+const moduloEstudianteRepo = new LocalStorageModuloEstudianteRepository();
+const moduloRepo = new LocalStorageModuloRepository();
+
 export default function ModulDetallPage() {
   const { moduloEstudianteId } = useParams<{ moduloEstudianteId: string }>();
   const { user } = useAuth();
@@ -31,9 +35,6 @@ export default function ModulDetallPage() {
   const [moduloEstudiante, setModuloEstudiante] = useState<ModuloEstudiante | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const moduloEstudianteRepo = new LocalStorageModuloEstudianteRepository();
-  const moduloRepo = new LocalStorageModuloRepository();
 
   useEffect(() => {
     if (!moduloEstudianteId || !user) return;

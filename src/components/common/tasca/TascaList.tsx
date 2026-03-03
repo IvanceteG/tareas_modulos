@@ -12,6 +12,9 @@ interface TascaListProps {
   estudianteId: string;
 }
 
+// Instancia única fuera del componente
+const tareaRepo = new LocalStorageTareaRepository();
+
 export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
   const [tareas, setTareas] = useState<Tarea[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -25,8 +28,6 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
   const [dataFi, setDataFi] = useState("");
   const [ordenacio, setOrdenacio] = useState<"fechaCreacion" | "fechaVencimiento" | "estado" | "titulo" | "nota">("fechaCreacion");
   const [direccio, setDireccio] = useState<"asc" | "desc">("desc");
-
-  const tareaRepo = new LocalStorageTareaRepository();
 
   const carregarTareas = useCallback(async () => {
     setIsLoading(true);

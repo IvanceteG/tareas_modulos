@@ -11,8 +11,10 @@ interface GestioNotesModulProps {
   onGuardat?: (actualizado: ModuloEstudiante) => void;
 }
 
+// Instancia única fuera del componente
+const repo = new LocalStorageModuloEstudianteRepository();
+
 export default function GestioNotesModul({ moduloEstudiante, onGuardat }: GestioNotesModulProps) {
-  const repo = new LocalStorageModuloEstudianteRepository();
 
   const [notas, setNotas] = useState(moduloEstudiante.notas);
   const [estado, setEstado] = useState(moduloEstudiante.estado);

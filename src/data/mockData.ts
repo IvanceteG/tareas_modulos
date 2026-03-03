@@ -7,109 +7,29 @@ export const CiclosFormativos = [
 
 export const modulosMock = {
   'Desarrollo de Aplicaciones Web': [
-    {
-      id: 'daw1-m1',
-      nombre: 'Programación',
-      curso: '1',
-      cicloFormativo: 'DAW'
-    },
-    {
-      id: 'daw1-m2',
-      nombre: 'Bases de Datos',
-      curso: '1',
-      cicloFormativo: 'DAW'
-    },
-    {
-      id: 'daw2-m1',
-      nombre: 'Desarrollo Web en Entorno Cliente',
-      curso: '2',
-      cicloFormativo: 'DAW'
-    },
-    {
-      id: 'daw2-m2',
-      nombre: 'Desarrollo Web en Entorno Servidor',
-      curso: '2',
-      cicloFormativo: 'DAW'
-    }
+    { id: 'daw1-m1', nombre: 'Programación', curso: 1 as const, cicloFormativo: 'DAW' },
+    { id: 'daw1-m2', nombre: 'Bases de Datos', curso: 1 as const, cicloFormativo: 'DAW' },
+    { id: 'daw2-m1', nombre: 'Desarrollo Web en Entorno Cliente', curso: 2 as const, cicloFormativo: 'DAW' },
+    { id: 'daw2-m2', nombre: 'Desarrollo Web en Entorno Servidor', curso: 2 as const, cicloFormativo: 'DAW' },
   ],
   'Desarrollo de Aplicaciones Multiplataforma': [
-    {
-      id: 'dam1-m1',
-      nombre: 'Programación Orientada a Objetos',
-      curso: '1',
-      cicloFormativo: 'DAM'
-    },
-    {
-      id: 'dam1-m2',
-      nombre: 'Bases de Datos Multiplataforma',
-      curso: '1',
-      cicloFormativo: 'DAM'
-    },
-    {
-      id: 'dam2-m1',
-      nombre: 'Desarrollo de Aplicaciones Móviles',
-      curso: '2',
-      cicloFormativo: 'DAM'
-    },
-    {
-      id: 'dam2-m2',
-      nombre: 'Interfaces Gráficas de Usuario',
-      curso: '2',
-      cicloFormativo: 'DAM'
-    }
+    { id: 'dam1-m1', nombre: 'Programación Orientada a Objetos', curso: 1 as const, cicloFormativo: 'DAM' },
+    { id: 'dam1-m2', nombre: 'Bases de Datos Multiplataforma', curso: 1 as const, cicloFormativo: 'DAM' },
+    { id: 'dam2-m1', nombre: 'Desarrollo de Aplicaciones Móviles', curso: 2 as const, cicloFormativo: 'DAM' },
+    { id: 'dam2-m2', nombre: 'Interfaces Gráficas de Usuario', curso: 2 as const, cicloFormativo: 'DAM' },
   ],
   'Administración de Sistemas Informáticos en Red': [
-    {
-      id: 'asix1-m1',
-      nombre: 'Sistemas Operativos',
-      curso: '1',
-      cicloFormativo: 'ASIX'
-    },
-    {
-      id: 'asix1-m2',
-      nombre: 'Redes Locales',
-      curso: '1',
-      cicloFormativo: 'ASIX'
-    },
-    {
-      id: 'asix2-m1',
-      nombre: 'Servicios de Red',
-      curso: '2',
-      cicloFormativo: 'ASIX'
-    },
-    {
-      id: 'asix2-m2',
-      nombre: 'Seguridad en Sistemas',
-      curso: '2',
-      cicloFormativo: 'ASIX'
-    }
+    { id: 'asix1-m1', nombre: 'Sistemas Operativos', curso: 1 as const, cicloFormativo: 'ASIX' },
+    { id: 'asix1-m2', nombre: 'Redes Locales', curso: 1 as const, cicloFormativo: 'ASIX' },
+    { id: 'asix2-m1', nombre: 'Servicios de Red', curso: 2 as const, cicloFormativo: 'ASIX' },
+    { id: 'asix2-m2', nombre: 'Seguridad en Sistemas', curso: 2 as const, cicloFormativo: 'ASIX' },
   ],
   'Sistemas Microinformáticos y Redes': [
-    {
-      id: 'smr1-m1',
-      nombre: 'Montaje y Mantenimiento de Equipos',
-      curso: '1',
-      cicloFormativo: 'SMR'
-    },
-    {
-      id: 'smr1-m2',
-      nombre: 'Redes Locales',
-      curso: '1',
-      cicloFormativo: 'SMR'
-    },
-    {
-      id: 'smr2-m1',
-      nombre: 'Servicios en Red',
-      curso: '2',
-      cicloFormativo: 'SMR'
-    },
-    {
-      id: 'smr2-m2',
-      nombre: 'Aplicaciones Ofimáticas',
-      curso: '2',
-      cicloFormativo: 'SMR'
-    }
-  ]
+    { id: 'smr1-m1', nombre: 'Montaje y Mantenimiento de Equipos', curso: 1 as const, cicloFormativo: 'SMR' },
+    { id: 'smr1-m2', nombre: 'Redes Locales', curso: 1 as const, cicloFormativo: 'SMR' },
+    { id: 'smr2-m1', nombre: 'Servicios en Red', curso: 2 as const, cicloFormativo: 'SMR' },
+    { id: 'smr2-m2', nombre: 'Aplicaciones Ofimáticas', curso: 2 as const, cicloFormativo: 'SMR' },
+  ],
 };
 
 export const mockUsuarios = [
@@ -1516,6 +1436,46 @@ export const mockModuloEstudiante = [
 ];
 
 /**
+ * IDs de módulos por ciclo formatiu (coinciden con els IDs del AuthProvider).
+ */
+const MODULS_PER_CICLE: Record<string, string[]> = {
+  DAW:  ['mod-1', 'mod-2', 'mod-3', 'mod-4', 'mod-5', 'mod-6', 'mod-7'],
+  DAM:  ['mod-8', 'mod-9', 'mod-10', 'mod-11', 'mod-12'],
+  ASIX: ['mod-13', 'mod-14', 'mod-15'],
+  SMR:  ['mod-16', 'mod-17', 'mod-18'],
+};
+
+/**
+ * Crea els registres ModuloEstudiante per a tots els mòduls del cicle de l'estudiant.
+ * Només afegeix els que no existeixin ja, evitant duplicats.
+ */
+export function inicializarModulosEstudiante(estudianteId: string, cicloFormativo: string): void {
+  const existents: any[] = JSON.parse(localStorage.getItem('modulosEstudiantes') || '[]');
+  const moduloIdsExistents = new Set(
+    existents.filter((me: any) => me.estudianteId === estudianteId).map((me: any) => me.moduloId)
+  );
+
+  const modulIds = MODULS_PER_CICLE[cicloFormativo] ?? [];
+  const nous: any[] = [];
+
+  for (const moduloId of modulIds) {
+    if (!moduloIdsExistents.has(moduloId)) {
+      nous.push({
+        id: `me-${estudianteId}-${moduloId}`,
+        moduloId,
+        estudianteId,
+        estado: 'cursando',
+        notas: {},
+      });
+    }
+  }
+
+  if (nous.length > 0) {
+    localStorage.setItem('modulosEstudiantes', JSON.stringify([...existents, ...nous]));
+  }
+}
+
+/**
  * Inyecta las tareas mock en localStorage para el usuario dado.
  * Reemplaza el PLACEHOLDER por el estudianteId real.
  * Solo añade tareas que no existan ya (por id) para evitar duplicados.
@@ -1531,6 +1491,21 @@ export function inicializarTareasMock(estudianteId: string): void {
   if (nuevasTareas.length > 0) {
     localStorage.setItem('tareas', JSON.stringify([...tareasExistentes, ...nuevasTareas]));
   }
+}
+
+/**
+ * Limpia completamente el localStorage y reinicializa todos los datos de demostración.
+ * Únicamente para desarrollo / testing. Llama-la des de la consola del navegador:
+ *   import { resetLocalStorage } from './data/mockData'; resetLocalStorage();
+ */
+export function resetLocalStorage(): void {
+  localStorage.removeItem('usuarios');
+  localStorage.removeItem('modulos');
+  localStorage.removeItem('modulosEstudiantes');
+  localStorage.removeItem('tareas');
+  localStorage.removeItem('sessionUser');
+  console.info('[mockData] localStorage netejat. Recarrega la pàgina per reinicialitzar.');
+  window.location.reload();
 }
 
 export function inicializarLocalStorage() {

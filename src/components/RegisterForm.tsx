@@ -7,13 +7,15 @@ import type { CicloFormativo } from "../types";
 import { LocalStorageUsuarioRepository } from "../data/repositories/LocalStorageUsuarioRepository";
 import { LocalStorageModuloRepository } from "../data/repositories/LocalStorageModuloRepository";
 import { LocalStorageModuloEstudianteRepository } from "../data/repositories/LocalStorageModuloEstudianteRepository";
+import { inicializarTareasMock } from "../data/mockData";
+
+// Instancias únicas fuera del componente
+const usuarioRepo = new LocalStorageUsuarioRepository();
+const moduloRepo = new LocalStorageModuloRepository();
+const moduloEstudianteRepo = new LocalStorageModuloEstudianteRepository();
 
 export function RegisterForm() {
   const navigate = useNavigate();
-
-  const usuarioRepo = new LocalStorageUsuarioRepository();
-  const moduloRepo = new LocalStorageModuloRepository();
-  const moduloEstudianteRepo = new LocalStorageModuloEstudianteRepository();
 
   const [form, setForm] = useState({
     nombre: "",
@@ -78,6 +80,9 @@ export function RegisterForm() {
           notas: {}
         });
       }
+
+      // Inyectar tareas mock para el nuevo estudiante
+      inicializarTareasMock(nuevoUsuario.id);
 
       navigate("/login");
     } catch {
