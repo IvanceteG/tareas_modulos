@@ -9,13 +9,13 @@ export default function AdminDashboard() {
   const [seccion, setSeccion] = useState<Seccion>("inicio");
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-slate-900 flex">
       {/* Sidebar escritorio */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex-shrink-0 hidden md:flex flex-col">
-        <div className="px-5 py-6 border-b border-gray-100">
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-1">Panel</p>
-          <p className="text-lg font-bold text-gray-800">Administrador</p>
-          <p className="text-sm text-gray-500 truncate">{user?.name}</p>
+      <aside className="w-64 bg-slate-950 border-r border-slate-800 flex-shrink-0 hidden md:flex flex-col">
+        <div className="px-5 py-6 border-b border-slate-800">
+          <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Panel</p>
+          <p className="text-lg font-bold text-white">Administrador</p>
+          <p className="text-sm text-slate-400 truncate">{user?.name}</p>
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1">
@@ -45,7 +45,7 @@ export default function AdminDashboard() {
       {/* Contenido principal */}
       <main className="flex-1 overflow-auto">
         {/* Tabs para móvil */}
-        <div className="md:hidden bg-white border-b border-gray-200 px-4 py-3 flex gap-3 overflow-x-auto">
+        <div className="md:hidden bg-slate-950 border-b border-slate-800 px-4 py-3 flex gap-3 overflow-x-auto">
           <MobileTab activo={seccion === "inicio"} onClick={() => setSeccion("inicio")} label="Inicio" />
           <MobileTab activo={seccion === "modulos"} onClick={() => setSeccion("modulos")} label="Módulos" />
         </div>
@@ -69,7 +69,9 @@ function NavItem({ activo, onClick, icon, label }: {
     <button
       onClick={onClick}
       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
-        activo ? "bg-indigo-50 text-indigo-700" : "text-gray-600 hover:bg-gray-50 hover:text-gray-800"
+        activo
+          ? "bg-indigo-600/20 text-indigo-400"
+          : "text-slate-400 hover:bg-slate-800 hover:text-slate-100"
       }`}
     >
       {icon}
@@ -83,7 +85,7 @@ function MobileTab({ activo, onClick, label }: { activo: boolean; onClick: () =>
     <button
       onClick={onClick}
       className={`px-4 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition ${
-        activo ? "bg-indigo-600 text-white" : "bg-gray-100 text-gray-600"
+        activo ? "bg-indigo-600 text-white" : "bg-slate-800 text-slate-400 hover:text-slate-100"
       }`}
     >
       {label}
@@ -95,8 +97,8 @@ function SeccionInicio({ user, onNavegar }: { user: any; onNavegar: (s: Seccion)
   return (
     <div>
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">Bienvenido, {user?.name} 👋</h1>
-        <p className="text-gray-500 mt-1">Panel de administración del sistema de ciclos formativos</p>
+        <h1 className="text-3xl font-bold text-white">Bienvenido, {user?.name} 👋</h1>
+        <p className="text-slate-400 mt-1">Panel de administración del sistema de ciclos formativos</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -104,7 +106,7 @@ function SeccionInicio({ user, onNavegar }: { user: any; onNavegar: (s: Seccion)
           titulo="Gestión de Módulos"
           descripcion="Crea, edita y elimina módulos para cada ciclo formativo. Los cambios se aplican automáticamente a los estudiantes."
           icono="📚"
-          color="bg-indigo-50 border-indigo-100"
+          color="bg-indigo-600/10 border-indigo-500/20"
           etiquetaBoton="Gestionar módulos →"
           onClick={() => onNavegar("modulos")}
         />
@@ -112,7 +114,7 @@ function SeccionInicio({ user, onNavegar }: { user: any; onNavegar: (s: Seccion)
           titulo="Estudiantes"
           descripcion="Gestión de estudiantes y asignación de ciclos formativos. (Próximamente)"
           icono="👥"
-          color="bg-emerald-50 border-emerald-100"
+          color="bg-emerald-600/10 border-emerald-500/20"
           etiquetaBoton="Próximamente"
           deshabilitado
         />
@@ -133,13 +135,15 @@ function TarjetaDashboard({ titulo, descripcion, icono, color, etiquetaBoton, on
   return (
     <div className={`rounded-2xl border p-6 ${color}`}>
       <div className="text-3xl mb-3">{icono}</div>
-      <h3 className="text-lg font-semibold text-gray-800 mb-2">{titulo}</h3>
-      <p className="text-gray-500 text-sm mb-4">{descripcion}</p>
+      <h3 className="text-lg font-semibold text-white mb-2">{titulo}</h3>
+      <p className="text-slate-400 text-sm mb-4">{descripcion}</p>
       <button
         onClick={onClick}
         disabled={deshabilitado}
         className={`text-sm font-medium transition ${
-          deshabilitado ? "text-gray-400 cursor-not-allowed" : "text-indigo-600 hover:text-indigo-800 hover:underline"
+          deshabilitado
+            ? "text-slate-600 cursor-not-allowed"
+            : "text-indigo-400 hover:text-indigo-300 hover:underline"
         }`}
       >
         {etiquetaBoton}

@@ -9,12 +9,12 @@ interface ModulFormProps {
   error?: string | null;
 }
 
-const CICLOS: CicloFormativo[] = ["DAW", "DAM", "ASIX", "SMR"];
+const CICLOS: CicloFormativo[] = ["DAW", "DAM", "ASIR", "SMR"];
 
 const CICLO_LABELS: Record<CicloFormativo, string> = {
   DAW: "Desarrollo de Aplicaciones Web",
   DAM: "Desarrollo de Aplicaciones Multiplataforma",
-  ASIX: "Administración de Sistemas Informáticos en Red",
+  ASIR: "Administración de Sistemas Informáticos en Red",
   SMR: "Sistemas Microinformáticos y Redes",
 };
 

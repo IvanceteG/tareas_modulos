@@ -7,31 +7,31 @@ interface ModulAdminCardProps {
 }
 
 const CICLE_COLORS: Record<string, string> = {
-  DAW: "bg-indigo-100 text-indigo-700",
-  DAM: "bg-emerald-100 text-emerald-700",
-  ASIX: "bg-orange-100 text-orange-700",
-  SMR: "bg-purple-100 text-purple-700",
+  DAW: "bg-indigo-600/20 text-indigo-400",
+  DAM: "bg-emerald-600/20 text-emerald-400",
+  ASIR: "bg-orange-600/20 text-orange-400",
+  SMR: "bg-purple-600/20 text-purple-400",
 };
 
 export default function ModulAdminCard({ modulo, onEditar, onEliminar }: ModulAdminCardProps) {
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex items-center justify-between gap-4 hover:border-indigo-200 hover:shadow-md transition-all group">
+    <div className="bg-slate-800/50 rounded-xl border border-slate-700 p-4 flex items-center justify-between gap-4 hover:border-indigo-500/50 hover:bg-slate-800 transition-all group">
       {/* Info principal */}
       <div className="flex items-center gap-3 min-w-0">
         {/* Numero de curs */}
-        <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-center">
-          <span className="text-lg font-bold text-gray-500">{modulo.curso}</span>
+        <div className="flex-shrink-0 w-10 h-10 rounded-xl bg-slate-700/50 border border-slate-600 flex items-center justify-center">
+          <span className="text-lg font-bold text-slate-400">{modulo.curso}</span>
         </div>
 
         <div className="min-w-0">
-          <h3 className="font-semibold text-gray-800 text-sm truncate group-hover:text-indigo-700 transition-colors">
+          <h3 className="font-semibold text-slate-100 text-sm truncate group-hover:text-indigo-400 transition-colors">
             {modulo.nombre}
           </h3>
           <div className="flex items-center gap-2 mt-0.5">
-            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${CICLE_COLORS[modulo.cicloFormativo] ?? "bg-gray-100 text-gray-600"}`}>
+            <span className={`text-xs font-medium px-2 py-0.5 rounded-full ${CICLE_COLORS[modulo.cicloFormativo] ?? "bg-slate-700 text-slate-400"}`}>
               {modulo.cicloFormativo}
             </span>
-            <span className="text-xs text-gray-400">{modulo.curso}r curs</span>
+            <span className="text-xs text-slate-500">{modulo.curso}r curs</span>
           </div>
         </div>
       </div>
@@ -40,7 +40,7 @@ export default function ModulAdminCard({ modulo, onEditar, onEliminar }: ModulAd
       <div className="flex items-center gap-2 flex-shrink-0">
         <button
           onClick={() => onEditar(modulo)}
-          className="p-2 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition"
+          className="p-2 rounded-lg text-slate-500 hover:text-indigo-400 hover:bg-indigo-600/10 transition"
           title="Editar mòdul"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -49,7 +49,7 @@ export default function ModulAdminCard({ modulo, onEditar, onEliminar }: ModulAd
         </button>
         <button
           onClick={() => onEliminar(modulo)}
-          className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition"
+          className="p-2 rounded-lg text-slate-500 hover:text-red-400 hover:bg-red-600/10 transition"
           title="Eliminar mòdul"
         >
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

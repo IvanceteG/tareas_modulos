@@ -7,12 +7,12 @@ import ModulAdminCard from "./ModulAdminCard";
 import ModulForm from "./ModulForm";
 import ConfirmDeleteDialog from "./ConfirmDeleteDialog";
 
-const CICLES: CicloFormativo[] = ["DAW", "DAM", "ASIX", "SMR"];
+const CICLES: CicloFormativo[] = ["DAW", "DAM", "ASIR", "SMR"];
 
 const CICLE_LABELS: Record<CicloFormativo, string> = {
   DAW: "Desarrollo de Aplicaciones Web",
   DAM: "Desarrollo de Aplicaciones Multiplataforma",
-  ASIX: "Administración de Sistemas Informáticos en Red",
+  ASIR: "Administración de Sistemas Informáticos en Red",
   SMR: "Sistemas Microinformáticos y Redes",
 };
 
@@ -60,7 +60,6 @@ export default function GestioModuls() {
     setIsSubmitting(true);
     setErrorModal(null);
     try {
-      // Comprovar duplicat
       const tots = await modulRepo.getAll();
       const duplicat = tots.find(
         (m) =>
@@ -75,13 +74,11 @@ export default function GestioModuls() {
 
       const nouModul = await modulRepo.create(dades);
 
-      // Afegir el mòdul a tots els estudiants del cicle
       const estudiants = await usuarioRepo.getAll();
       const estudiantsCicle = estudiants.filter(
         (u) => u.cicloFormativo === dades.cicloFormativo && u.rol === "estudiante"
       );
       for (const estudiant of estudiantsCicle) {
-        // Evitar duplicats per si ja en té
         const jaExisteix = (await modulEstudiantRepo.getByEstudianteId(estudiant.id)).find(
           (me) => me.moduloId === nouModul.id
         );
@@ -113,7 +110,6 @@ export default function GestioModuls() {
     try {
       const modulAntic = modal.modulo;
 
-      // Comprovar duplicat (excloure el propi)
       const tots = await modulRepo.getAll();
       const duplicat = tots.find(
         (m) =>
@@ -129,15 +125,12 @@ export default function GestioModuls() {
 
       await modulRepo.update(modulAntic.id, dades);
 
-      // Si ha canviat el cicle, cal moure els ModulEstudiants
       if (modulAntic.cicloFormativo !== dades.cicloFormativo) {
-        // Eliminar de tots els estudiants del cicle antic
         const meAntics = await modulEstudiantRepo.getByModuloId(modulAntic.id);
         for (const me of meAntics) {
           await modulEstudiantRepo.delete(me.id);
         }
 
-        // Afegir als estudiants del nou cicle
         const estudiants = await usuarioRepo.getAll();
         const estudiantsCicleNou = estudiants.filter(
           (u) => u.cicloFormativo === dades.cicloFormativo && u.rol === "estudiante"
@@ -169,7 +162,6 @@ export default function GestioModuls() {
     try {
       const { modulo } = modal;
 
-      // Eliminar de tots els estudiants
       const meList = await modulEstudiantRepo.getByModuloId(modulo.id);
       for (const me of meList) {
         await modulEstudiantRepo.delete(me.id);
@@ -181,7 +173,7 @@ export default function GestioModuls() {
       await carregarModuls();
       mostrarExit(`Módulo "${modulo.nombre}" eliminado correctamente.`);
     } catch {
-      // L'error no el mostrem al modal d'eliminació, fem silent i tanquem
+      // silent
     } finally {
       setIsSubmitting(false);
     }
@@ -198,8 +190,8 @@ export default function GestioModuls() {
       {/* Capçalera de la secció */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h2 className="text-2xl font-bold text-gray-800">Gestión de Módulos</h2>
-          <p className="text-gray-500 text-sm mt-1">Crea, edita y elimina módulos para cada ciclo formativo</p>
+          <h2 className="text-2xl font-bold text-white">Gestión de Módulos</h2>
+          <p className="text-slate-400 text-sm mt-1">Crea, edita y elimina módulos para cada ciclo formativo</p>
         </div>
         <button
           onClick={obrirCrear}
@@ -214,7 +206,7 @@ export default function GestioModuls() {
 
       {/* Missatge d'èxit */}
       {successMsg && (
-        <div className="mb-4 bg-green-50 border border-green-200 text-green-700 text-sm rounded-xl px-4 py-3 flex items-center gap-2">
+        <div className="mb-4 bg-emerald-600/10 border border-emerald-500/20 text-emerald-400 text-sm rounded-xl px-4 py-3 flex items-center gap-2">
           <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
           </svg>
@@ -231,7 +223,7 @@ export default function GestioModuls() {
             className={`px-4 py-2 rounded-xl text-sm font-medium border transition ${
               cicleSeleccionat === c
                 ? "bg-indigo-600 text-white border-indigo-600 shadow-sm"
-                : "bg-white text-gray-600 border-gray-200 hover:border-indigo-300 hover:text-indigo-600"
+                : "bg-slate-800 text-slate-400 border-slate-700 hover:border-indigo-500 hover:text-indigo-400"
             }`}
           >
             {c}
@@ -240,34 +232,33 @@ export default function GestioModuls() {
       </div>
 
       {/* Nom complet del cicle */}
-      <p className="text-gray-500 text-sm mb-4">
-        Mostrando módulos de: <span className="font-medium text-gray-700">{CICLE_LABELS[cicleSeleccionat]}</span>
+      <p className="text-slate-400 text-sm mb-4">
+        Mostrando módulos de: <span className="font-medium text-slate-200">{CICLE_LABELS[cicleSeleccionat]}</span>
       </p>
 
       {/* Llista de mòduls */}
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-600" />
+          <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-500" />
         </div>
       ) : moduls.length === 0 ? (
-        <div className="text-center py-20 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
-          <svg className="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <div className="text-center py-20 bg-slate-800/50 rounded-2xl border-2 border-dashed border-slate-700">
+          <svg className="w-12 h-12 text-slate-600 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          <p className="text-gray-400 font-medium">No hay módulos para {cicleSeleccionat}</p>
-          <button onClick={obrirCrear} className="mt-3 text-indigo-500 text-sm hover:underline">
+          <p className="text-slate-500 font-medium">No hay módulos para {cicleSeleccionat}</p>
+          <button onClick={obrirCrear} className="mt-3 text-indigo-400 text-sm hover:underline">
             Crea el primer módulo →
           </button>
         </div>
       ) : (
         <>
-          {/* Agrupar per curs */}
           {([1, 2] as const).map((curs) => {
             const modulsCurs = moduls.filter((m) => m.curso === curs).sort((a, b) => a.nombre.localeCompare(b.nombre));
             if (modulsCurs.length === 0) return null;
             return (
               <div key={curs} className="mb-6">
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">{curs}º curso</h3>
+                <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-3">{curs}º curso</h3>
                 <div className="space-y-2">
                   {modulsCurs.map((m) => (
                     <ModulAdminCard
@@ -281,19 +272,19 @@ export default function GestioModuls() {
               </div>
             );
           })}
-          <p className="text-xs text-gray-400 mt-2">{moduls.length} módulo{moduls.length !== 1 ? "s" : ""} en total</p>
+          <p className="text-xs text-slate-600 mt-2">{moduls.length} módulo{moduls.length !== 1 ? "s" : ""} en total</p>
         </>
       )}
 
       {/* ── Modal Crear / Editar ── */}
       {(modal?.tipus === "crear" || modal?.tipus === "editar") && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md p-6">
             <div className="flex items-center justify-between mb-5">
-              <h3 className="text-xl font-bold text-gray-800">
+              <h3 className="text-xl font-bold text-white">
                 {modal.tipus === "crear" ? "Nuevo módulo" : "Editar módulo"}
               </h3>
-              <button onClick={tancarModal} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition">
+              <button onClick={tancarModal} className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-800 transition">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>

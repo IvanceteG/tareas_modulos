@@ -19,10 +19,10 @@ export const modulosMock = {
     { id: 'dam2-m2', nombre: 'Interfaces Gráficas de Usuario', curso: 2 as const, cicloFormativo: 'DAM' },
   ],
   'Administración de Sistemas Informáticos en Red': [
-    { id: 'asix1-m1', nombre: 'Sistemas Operativos', curso: 1 as const, cicloFormativo: 'ASIX' },
-    { id: 'asix1-m2', nombre: 'Redes Locales', curso: 1 as const, cicloFormativo: 'ASIX' },
-    { id: 'asix2-m1', nombre: 'Servicios de Red', curso: 2 as const, cicloFormativo: 'ASIX' },
-    { id: 'asix2-m2', nombre: 'Seguridad en Sistemas', curso: 2 as const, cicloFormativo: 'ASIX' },
+    { id: 'asir1-m1', nombre: 'Sistemas Operativos', curso: 1 as const, cicloFormativo: 'ASIR' },
+    { id: 'asir1-m2', nombre: 'Redes Locales', curso: 1 as const, cicloFormativo: 'ASIR' },
+    { id: 'asir2-m1', nombre: 'Servicios de Red', curso: 2 as const, cicloFormativo: 'ASIR' },
+    { id: 'asir2-m2', nombre: 'Seguridad en Sistemas', curso: 2 as const, cicloFormativo: 'ASIR' },
   ],
   'Sistemas Microinformáticos y Redes': [
     { id: 'smr1-m1', nombre: 'Montaje y Mantenimiento de Equipos', curso: 1 as const, cicloFormativo: 'SMR' },
@@ -1441,7 +1441,7 @@ export const mockModuloEstudiante = [
 const MODULS_PER_CICLE: Record<string, string[]> = {
   DAW:  ['mod-1', 'mod-2', 'mod-3', 'mod-4', 'mod-5', 'mod-6', 'mod-7'],
   DAM:  ['mod-8', 'mod-9', 'mod-10', 'mod-11', 'mod-12'],
-  ASIX: ['mod-13', 'mod-14', 'mod-15'],
+  ASIR: ['mod-13', 'mod-14', 'mod-15'],
   SMR:  ['mod-16', 'mod-17', 'mod-18'],
 };
 
