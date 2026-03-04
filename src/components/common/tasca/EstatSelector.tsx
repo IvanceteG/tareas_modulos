@@ -2,17 +2,7 @@ import type { Tarea } from "../../../types";
 import { Clock, Loader, CheckCircle2, ChevronDown } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 
-// ─── Configuració central d'estats ────────────────────────────────────────────
-/**
- * ESTATS_TASCA és la font de veritat per a tots els estats possibles.
- * Qualsevol component que necessiti colors, icones o etiquetes d'estat
- * ha d'importar aquesta constant en lloc de definir-la localment.
- *
- * Estats definits:
- *   - pendiente  → La tasca s'ha creat però no s'ha iniciat
- *   - en-progreso → La tasca s'està treballant activament
- *   - completada  → La tasca s'ha finalitzat
- */
+
 export const ESTATS_TASCA: Record<
   Tarea["estado"],
   {
@@ -53,7 +43,7 @@ export const ESTATS_TASCA: Record<
 // Ordre de transició natural entre estats (per al botó ràpid)
 const ORDRE_ESTATS: Tarea["estado"][] = ["pendiente", "en-progreso", "completada"];
 
-// ─── Props ────────────────────────────────────────────────────────────────────
+// Props 
 interface EstatSelectorProps {
   /** Estat actual de la tasca */
   estat: Tarea["estado"];
@@ -63,17 +53,7 @@ interface EstatSelectorProps {
   isGuardant?: boolean;
 }
 
-/**
- * EstatSelector - Component per canviar l'estat d'una tasca de forma inline.
- *
- * Mostra el badge de l'estat actual i en fer-hi clic desplega un dropdown
- * amb els altres estats disponibles. Tanca el dropdown en clicar fora.
- *
- * Suporta:
- *  - Indicador de càrrega mentre es persisted el canvi
- *  - Tancament automàtic en clicar fora (useEffect + ref)
- *  - Accessibilitat: role="listbox" i aria-selected
- */
+
 export default function EstatSelector({ estat, onCanvi, isGuardant = false }: EstatSelectorProps) {
   const [obert, setObert] = useState(false);
   const ref = useRef<HTMLDivElement>(null);

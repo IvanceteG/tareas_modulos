@@ -12,11 +12,6 @@ interface TascaFormProps {
   onCancel: () => void;
 }
 
-/**
- * TascaForm - Formulario reutilizable para crear y editar tareas.
- * En modo edición, pre-carga los datos de la tarea recibida.
- * Valida que el título no esté vacío antes de guardar.
- */
 export default function TascaForm({ tareaInicial, onSave, onCancel }: TascaFormProps) {
   // Estado del formulario
   const [titol, setTitol] = useState("");

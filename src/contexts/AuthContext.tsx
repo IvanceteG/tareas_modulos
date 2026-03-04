@@ -14,11 +14,11 @@ export interface User {
 // Estructura del contexto que compartiremos en toda la app
 export interface AuthContextType {
   user: User | null;
-  login: (email: string, password: string) => Promise<void>; // ✅ CANVI 1
+  login: (email: string, password: string) => Promise<void>; 
   logout: () => void;
-  isAuthenticated: boolean; // ✅ CANVI 2
+  isAuthenticated: boolean; 
   isLoading: boolean;
-  error: string | null; // ✅ CANVI 3
+  error: string | null; 
 }
 
 // Creamos el contexto con undefined por defecto

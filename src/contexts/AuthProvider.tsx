@@ -62,9 +62,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         { id: "mod-11", nombre: "Programación",                               curso: 1, cicloFormativo: "DAM" },
         { id: "mod-12", nombre: "Bases de Datos",                             curso: 1, cicloFormativo: "DAM" },
         // ASIX
-        { id: "mod-13", nombre: "Administración de Sistemas Operativos",     curso: 2, cicloFormativo: "ASIX" },
-        { id: "mod-14", nombre: "Seguridad y Alta Disponibilidad",            curso: 2, cicloFormativo: "ASIX" },
-        { id: "mod-15", nombre: "Implantación de Sistemas Operativos",       curso: 1, cicloFormativo: "ASIX" },
+        { id: "mod-13", nombre: "Administración de Sistemas Operativos",     curso: 2, cicloFormativo: "ASIR" },
+        { id: "mod-14", nombre: "Seguridad y Alta Disponibilidad",            curso: 2, cicloFormativo: "ASIR" },
+        { id: "mod-15", nombre: "Implantación de Sistemas Operativos",       curso: 1, cicloFormativo: "ASIR" },
         // SMR
         { id: "mod-16", nombre: "Redes Locales",                             curso: 1, cicloFormativo: "SMR" },
         { id: "mod-17", nombre: "Sistemas Operativos en Red",                curso: 2, cicloFormativo: "SMR" },
