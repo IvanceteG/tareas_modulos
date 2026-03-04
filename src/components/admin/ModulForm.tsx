@@ -2,16 +2,16 @@ import { useState, useEffect } from "react";
 import type { Modulo, CicloFormativo } from "../../types";
 
 interface ModulFormProps {
-  modulo?: Modulo; // Si se pasa, es edición; si no, es creación
-  onGuardar: (dades: Omit<Modulo, "id">) => void;
+  modulo?: Modulo;
+  onGuardar: (datos: Omit<Modulo, "id">) => void;
   onCancel: () => void;
   isLoading?: boolean;
   error?: string | null;
 }
 
-const CICLES: CicloFormativo[] = ["DAW", "DAM", "ASIX", "SMR"];
+const CICLOS: CicloFormativo[] = ["DAW", "DAM", "ASIX", "SMR"];
 
-const CICLE_LABELS: Record<CicloFormativo, string> = {
+const CICLO_LABELS: Record<CicloFormativo, string> = {
   DAW: "Desarrollo de Aplicaciones Web",
   DAM: "Desarrollo de Aplicaciones Multiplataforma",
   ASIX: "Administración de Sistemas Informáticos en Red",
@@ -19,86 +19,86 @@ const CICLE_LABELS: Record<CicloFormativo, string> = {
 };
 
 export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, error }: ModulFormProps) {
-  const [nom, setNom] = useState(modulo?.nombre ?? "");
-  const [curs, setCurs] = useState<1 | 2>(modulo?.curso ?? 1);
-  const [cicle, setCicle] = useState<CicloFormativo>(modulo?.cicloFormativo ?? "DAW");
-  const [errors, setErrors] = useState<{ nom?: string }>({});
+  const [nombre, setNombre] = useState(modulo?.nombre ?? "");
+  const [curso, setCurso] = useState<1 | 2>(modulo?.curso ?? 1);
+  const [ciclo, setCiclo] = useState<CicloFormativo>(modulo?.cicloFormativo ?? "DAW");
+  const [errores, setErrores] = useState<{ nombre?: string }>({});
 
   useEffect(() => {
     if (modulo) {
-      setNom(modulo.nombre);
-      setCurs(modulo.curso);
-      setCicle(modulo.cicloFormativo);
+      setNombre(modulo.nombre);
+      setCurso(modulo.curso);
+      setCiclo(modulo.cicloFormativo);
     }
   }, [modulo]);
 
   const validar = (): boolean => {
-    const nous: typeof errors = {};
-    if (!nom.trim()) nous.nom = "El nom del mòdul és obligatori";
-    setErrors(nous);
-    return Object.keys(nous).length === 0;
+    const nuevos: typeof errores = {};
+    if (!nombre.trim()) nuevos.nombre = "El nombre del módulo es obligatorio";
+    setErrores(nuevos);
+    return Object.keys(nuevos).length === 0;
   };
 
   const handleSubmit = () => {
     if (!validar()) return;
-    onGuardar({ nombre: nom.trim(), curso: curs, cicloFormativo: cicle });
+    onGuardar({ nombre: nombre.trim(), curso, cicloFormativo: ciclo });
   };
 
   return (
     <div className="space-y-5">
-      {/* Nom del mòdul */}
+      {/* Nombre del módulo */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Nom del mòdul <span className="text-red-500">*</span>
+          Nombre del módulo <span className="text-red-500">*</span>
         </label>
         <input
           type="text"
-          value={nom}
-          onChange={(e) => { setNom(e.target.value); setErrors({}); }}
-          placeholder="Ej: Programació, Bases de Dades..."
+          value={nombre}
+          onChange={(e) => { setNombre(e.target.value); setErrores({}); }}
+          placeholder="Ej: Programación, Bases de Datos..."
           className={`w-full px-3 py-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition ${
-            errors.nom ? "border-red-400 bg-red-50" : "border-gray-300"
+            errores.nombre ? "border-red-400 bg-red-50" : "border-gray-300"
           }`}
         />
-        {errors.nom && <p className="text-red-500 text-xs mt-1">{errors.nom}</p>}
+        {errores.nombre && <p className="text-red-500 text-xs mt-1">{errores.nombre}</p>}
       </div>
 
-      {/* Curs */}
+      {/* Curso */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Curs <span className="text-red-500">*</span>
+          Curso <span className="text-red-500">*</span>
         </label>
         <div className="flex gap-3">
           {([1, 2] as const).map((c) => (
             <button
               key={c}
               type="button"
-              onClick={() => setCurs(c)}
+              onClick={() => setCurso(c)}
               className={`flex-1 py-2 rounded-lg border text-sm font-medium transition ${
-                curs === c
+                curso === c
                   ? "bg-indigo-600 text-white border-indigo-600"
                   : "bg-white text-gray-600 border-gray-300 hover:border-indigo-300"
               }`}
             >
-              {c}r curs
+              {c}º curso
             </button>
           ))}
         </div>
       </div>
 
-      {/* Cicle formatiu */}
+      {/* Ciclo formativo */}
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-1">
-          Cicle formatiu <span className="text-red-500">*</span>
+          Ciclo formativo <span className="text-red-500">*</span>
         </label>
         <select
-          value={cicle}
-          onChange={(e) => setCicle(e.target.value as CicloFormativo)}
+          value={ciclo}
+          onChange={(e) => setCiclo(e.target.value as CicloFormativo)}
           className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
         >
-          {CICLES.map((c) => (
+          {CICLOS.map((c) => (
             <option key={c} value={c}>
-              {c} — {CICLE_LABELS[c]}
+              {c} — {CICLO_LABELS[c]}
             </option>
           ))}
         </select>
@@ -111,7 +111,7 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
         </div>
       )}
 
-      {/* Botons */}
+      {/* Botones */}
       <div className="flex gap-3 pt-2">
         <button
           type="button"
@@ -119,7 +119,7 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
           disabled={isLoading}
           className="flex-1 py-2 rounded-lg border border-gray-300 text-sm font-medium text-gray-600 hover:bg-gray-50 transition disabled:opacity-50"
         >
-          Cancel·lar
+          Cancelar
         </button>
         <button
           type="button"
@@ -130,12 +130,12 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
           {isLoading ? (
             <>
               <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white inline-block" />
-              Guardant...
+              Guardando...
             </>
           ) : modulo ? (
-            "Actualitzar mòdul"
+            "Actualizar módulo"
           ) : (
-            "Crear mòdul"
+            "Crear módulo"
           )}
         </button>
       </div>

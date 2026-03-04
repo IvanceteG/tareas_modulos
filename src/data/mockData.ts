@@ -1477,20 +1477,27 @@ export function inicializarModulosEstudiante(estudianteId: string, cicloFormativ
 
 /**
  * Inyecta las tareas mock en localStorage para el usuario dado.
- * Reemplaza el PLACEHOLDER por el estudianteId real.
- * Solo añade tareas que no existan ya (por id) para evitar duplicados.
+ * Comprueba tarea a tarea (por id único = taskId + estudianteId) para evitar duplicados.
+ * De esta forma, si se añaden nuevas tareas al mock en el futuro, se inyectan igualmente.
  */
 export function inicializarTareasMock(estudianteId: string): void {
   const tareasExistentes: any[] = JSON.parse(localStorage.getItem('tareas') || '[]');
-  const idsExistentes = new Set(tareasExistentes.map((t: any) => t.id));
 
+  // Set de IDs ya existentes para este estudiante
+  const idsExistentes = new Set(
+    tareasExistentes
+      .filter((t: any) => t.estudianteId === estudianteId)
+      .map((t: any) => t.id)
+  );
+
+  // Solo añadir las que NO existan todavía
   const nuevasTareas = mockTareas
-    .filter(t => !idsExistentes.has(t.id))
-    .map(t => ({ ...t, estudianteId }));
+    .map(t => ({ ...t, id: `${t.id}-${estudianteId}`, estudianteId }))
+    .filter(t => !idsExistentes.has(t.id));
 
-  if (nuevasTareas.length > 0) {
-    localStorage.setItem('tareas', JSON.stringify([...tareasExistentes, ...nuevasTareas]));
-  }
+  if (nuevasTareas.length === 0) return;
+
+  localStorage.setItem('tareas', JSON.stringify([...tareasExistentes, ...nuevasTareas]));
 }
 
 /**

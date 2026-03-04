@@ -161,7 +161,7 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
     <div>
       <div className="flex flex-wrap justify-between items-start gap-4 mb-6">
         <div>
-          <h3 className="text-xl font-bold text-gray-800">Tasques del mòdul</h3>
+          <h3 className="text-xl font-bold text-gray-800">Tareas del módulo</h3>
           {tareas.length > 0 && (
             <div className="flex flex-wrap gap-2 mt-2">
               {comptadors.map(({ estat, count, config }) => {
@@ -181,7 +181,7 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
           className="flex items-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-700 transition-colors shadow-sm"
         >
           <Plus size={16} />
-          Nova tasca
+          Nueva tarea
         </button>
       </div>
 
@@ -209,10 +209,10 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
         <div className="flex flex-col items-center justify-center py-16 text-gray-400">
           <ClipboardX size={40} className="mb-3 opacity-40" />
           <p className="text-base font-medium">
-            {tareas.length === 0 ? "Encara no hi ha tasques" : "No hay tareas con estos filtros"}
+            {tareas.length === 0 ? "Aún no hay tareas" : "No hay tareas con estos filtros"}
           </p>
           <p className="text-sm mt-1">
-            {tareas.length === 0 ? "Crea la teva primera tasca amb el botó de dalt" : "Prueba a cambiar los filtros"}
+            {tareas.length === 0 ? "Crea tu primera tarea con el botón de arriba" : "Prueba a cambiar los filtros"}
           </p>
         </div>
       ) : (

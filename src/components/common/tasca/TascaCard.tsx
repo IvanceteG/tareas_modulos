@@ -39,7 +39,7 @@ export default function TascaCard({ tarea, onEdit, onDelete, onCanviEstat, onCan
       await onCanviEstat(tarea.id, nouEstat);
     } catch {
       setEstatLocal(estatAnterior);
-      setErrorEstat("No s'ha pogut guardar el canvi");
+      setErrorEstat("No se pudo guardar el cambio");
     } finally {
       setIsGuardant(false);
     }
@@ -54,14 +54,14 @@ export default function TascaCard({ tarea, onEdit, onDelete, onCanviEstat, onCan
           <button
             onClick={() => onEdit(tarea)}
             className="p-1.5 rounded-lg text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
-            title="Editar tasca"
+            title="Editar tarea"
           >
             <Pencil size={14} />
           </button>
           <button
             onClick={() => setConfirmDelete(true)}
             className="p-1.5 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-            title="Eliminar tasca"
+            title="Eliminar tarea"
           >
             <Trash2 size={14} />
           </button>
@@ -104,7 +104,7 @@ export default function TascaCard({ tarea, onEdit, onDelete, onCanviEstat, onCan
 
       {confirmDelete && (
         <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-          <p className="text-sm text-red-700 font-medium mb-3">Segur que vols eliminar aquesta tasca?</p>
+          <p className="text-sm text-red-700 font-medium mb-3">¿Seguro que quieres eliminar esta tarea?</p>
           <div className="flex gap-2">
             <button
               onClick={() => onDelete(tarea.id)}
@@ -116,7 +116,7 @@ export default function TascaCard({ tarea, onEdit, onDelete, onCanviEstat, onCan
               onClick={() => setConfirmDelete(false)}
               className="px-3 py-1.5 bg-white text-gray-600 text-sm font-medium border border-gray-200 rounded-lg hover:border-gray-300 transition-colors"
             >
-              Cancel·lar
+              Cancelar
             </button>
           </div>
         </div>

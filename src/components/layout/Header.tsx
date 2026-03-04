@@ -1,56 +1,122 @@
-// Importamos Link de react-router-dom para navegar sin recargar la página
-import { Link } from "react-router-dom";
-// Importamos el hook useAuth para acceder al contexto de autenticación
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
+import { BookOpen, LayoutDashboard, Shield, LogOut, User, ChevronDown } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+
 export function Header() {
-  // Obtenemos el usuario actual y la función logout del contexto
-  // user = objeto con los datos del usuario o null si no está autenticado
-  // logout = función para cerrar sesión
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const handleLogout = () => {
+    logout();
+    navigate("/");
+    setMenuOpen(false);
+  };
+
+  // Cerrar menú al clicar fuera
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
 
   return (
-    <header className="bg-white shadow p-4">
-      <div className="max-w-6xl mx-auto flex justify-between items-center">
-        {/* Logo/Título que lleva a la página principal */}
-        {/* Link reemplaza el <a> de HTML para no recargar la página */}
-        <Link to="/" className="text-xl font-bold text-indigo-600">
-          Tareas Módulos
+    <header className="bg-slate-950/80 backdrop-blur-md border-b border-white/[0.07] sticky top-0 z-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-2.5 group flex-shrink-0">
+          <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center transition-all duration-150 group-hover:bg-indigo-500 group-hover:shadow-lg group-hover:shadow-indigo-900/50">
+            <BookOpen size={15} className="text-white" />
+          </div>
+          <span className="text-white font-semibold text-[15px] tracking-tight hidden sm:block">
+            Tareas Módulos
+          </span>
         </Link>
 
-        {/* Navegación con los enlaces */}
-        <nav className="flex gap-4">
-          
-          {user && (
-           
-            // SI HAY USUARIO (está autenticado)
+        {/* Navegación */}
+        <nav className="flex items-center gap-1">
+          {user ? (
             <>
-              {/* SI EL USUARIO ES ESTUDIANTE */}
-              {/* Solo muestra este enlace si el rol es "estudiante" */}
+              {/* Enlace principal según rol */}
               {user.role === "estudiante" && (
-                <Link to="/estudiante" className="text-gray-700">
-                  Mi Dashboard
+                <Link
+                  to="/estudiante/modulos"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium text-slate-400 hover:text-white hover:bg-white/[0.07] transition-all duration-150"
+                >
+                  <LayoutDashboard size={14} />
+                  <span className="hidden sm:inline">Mis módulos</span>
                 </Link>
               )}
-              
-              {/* SI EL USUARIO ES ADMIN */}
-              {/* Solo muestra este enlace si el rol es "admin" */}
               {user.role === "admin" && (
-                <Link to="/admin" className="text-gray-700 hover:text-indigo-600">
-                  Panel Admin
+                <Link
+                  to="/admin"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium text-slate-400 hover:text-white hover:bg-white/[0.07] transition-all duration-150"
+                >
+                  <Shield size={14} />
+                  <span className="hidden sm:inline">Panel Admin</span>
                 </Link>
               )}
-              
-              {/* Muestra el nombre del usuario autenticado */}
-              <span className="text-gray-700">{user.name}</span>
-              
-              {/* Botón para cerrar sesión */}
-              {/* onClick={logout} = ejecuta la función logout al hacer clic */}
-              <button
-                onClick={logout}
-                className="text-red-600 hover:text-red-700"
+
+              {/* Separador */}
+              <div className="w-px h-4 bg-white/10 mx-1" />
+
+              {/* Menú de usuario */}
+              <div className="relative" ref={menuRef}>
+                <button
+                  onClick={() => setMenuOpen(!menuOpen)}
+                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-all duration-150 ${
+                    menuOpen
+                      ? "bg-white/[0.08] text-white"
+                      : "text-slate-300 hover:text-white hover:bg-white/[0.07]"
+                  }`}
+                >
+                  {/* Avatar */}
+                  <div className="w-6 h-6 bg-indigo-600/80 border border-indigo-500/40 rounded-full flex items-center justify-center flex-shrink-0">
+                    <User size={12} className="text-indigo-200" />
+                  </div>
+                  <span className="max-w-[110px] truncate hidden sm:block">{user.name}</span>
+                  <ChevronDown size={12} className={`text-slate-500 transition-transform duration-150 hidden sm:block ${menuOpen ? "rotate-180" : ""}`} />
+                </button>
+
+                {/* Dropdown */}
+                {menuOpen && (
+                  <div className="absolute right-0 top-full mt-2 w-48 bg-slate-900 border border-slate-700/60 rounded-xl shadow-xl shadow-black/40 py-1 overflow-hidden">
+                    <div className="px-3 py-2 border-b border-slate-800">
+                      <p className="text-xs font-medium text-white truncate">{user.name}</p>
+                      <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                    </div>
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2 px-3 py-2 text-[13px] text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all duration-150"
+                    >
+                      <LogOut size={13} />
+                      Cerrar sesión
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/login"
+                className="px-3 py-1.5 text-[13px] font-medium text-slate-400 hover:text-white transition-colors duration-150"
               >
-                Salir
-              </button>
+                Iniciar sesión
+              </Link>
+              <Link
+                to="/register"
+                className="flex items-center gap-1.5 px-4 py-1.5 text-[13px] font-semibold bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg transition-colors duration-150 shadow-sm shadow-indigo-950"
+              >
+                Registrarse
+              </Link>
             </>
           )}
         </nav>

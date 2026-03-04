@@ -28,14 +28,14 @@ export const ESTATS_TASCA: Record<
   }
 > = {
   pendiente: {
-    label: "Pendent",
+    label: "Pendiente",
     badgeClass: "bg-yellow-50 text-yellow-700 border-yellow-200",
     cardBorderClass: "border-yellow-100 hover:border-yellow-300",
     Icon: Clock,
     iconClass: "text-yellow-500",
   },
   "en-progreso": {
-    label: "En progrés",
+    label: "En progreso",
     badgeClass: "bg-blue-50 text-blue-700 border-blue-200",
     cardBorderClass: "border-blue-100 hover:border-blue-300",
     Icon: Loader,
@@ -113,7 +113,7 @@ export default function EstatSelector({ estat, onCanvi, isGuardant = false }: Es
           ${config.badgeClass}
           ${isGuardant ? "opacity-60 cursor-wait" : "cursor-pointer hover:opacity-80 active:scale-95"}
         `}
-        title="Canviar estat"
+        title="Cambiar estado"
         aria-haspopup="listbox"
         aria-expanded={obert}
       >
@@ -134,7 +134,7 @@ export default function EstatSelector({ estat, onCanvi, isGuardant = false }: Es
       {obert && (
         <div
           role="listbox"
-          aria-label="Selecciona un estat"
+          aria-label="Selecciona un estado"
           className="absolute left-0 top-full mt-1.5 z-20 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden min-w-[160px]"
         >
           {ORDRE_ESTATS.map((opcio) => {

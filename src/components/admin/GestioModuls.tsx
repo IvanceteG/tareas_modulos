@@ -69,7 +69,7 @@ export default function GestioModuls() {
           m.curso === dades.curso
       );
       if (duplicat) {
-        setErrorModal("Ja existeix un mòdul amb aquest nom en el mateix cicle i curs.");
+        setErrorModal("Ya existe un módulo con ese nombre en el mismo ciclo y curso.");
         return;
       }
 
@@ -97,9 +97,9 @@ export default function GestioModuls() {
 
       setModal(null);
       await carregarModuls();
-      mostrarExit(`Mòdul "${nouModul.nombre}" creat correctament.`);
+      mostrarExit(`Módulo "${nouModul.nombre}" creado correctamente.`);
     } catch {
-      setErrorModal("Error inesperat en crear el mòdul. Torna-ho a intentar.");
+      setErrorModal("Error inesperado al crear el módulo. Inténtalo de nuevo.");
     } finally {
       setIsSubmitting(false);
     }
@@ -123,7 +123,7 @@ export default function GestioModuls() {
           m.curso === dades.curso
       );
       if (duplicat) {
-        setErrorModal("Ja existeix un mòdul amb aquest nom en el mateix cicle i curs.");
+        setErrorModal("Ya existe un módulo con ese nombre en el mismo ciclo y curso.");
         return;
       }
 
@@ -154,9 +154,9 @@ export default function GestioModuls() {
 
       setModal(null);
       await carregarModuls();
-      mostrarExit(`Mòdul "${dades.nombre}" actualitzat correctament.`);
+      mostrarExit(`Módulo "${dades.nombre}" actualizado correctamente.`);
     } catch {
-      setErrorModal("Error inesperat en editar el mòdul. Torna-ho a intentar.");
+      setErrorModal("Error inesperado al editar el módulo. Inténtalo de nuevo.");
     } finally {
       setIsSubmitting(false);
     }
@@ -179,7 +179,7 @@ export default function GestioModuls() {
 
       setModal(null);
       await carregarModuls();
-      mostrarExit(`Mòdul "${modulo.nombre}" eliminat correctament.`);
+      mostrarExit(`Módulo "${modulo.nombre}" eliminado correctamente.`);
     } catch {
       // L'error no el mostrem al modal d'eliminació, fem silent i tanquem
     } finally {
@@ -198,8 +198,8 @@ export default function GestioModuls() {
       {/* Capçalera de la secció */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h2 className="text-2xl font-bold text-gray-800">Gestió de Mòduls</h2>
-          <p className="text-gray-500 text-sm mt-1">Crea, edita i elimina mòduls per a cada cicle formatiu</p>
+          <h2 className="text-2xl font-bold text-gray-800">Gestión de Módulos</h2>
+          <p className="text-gray-500 text-sm mt-1">Crea, edita y elimina módulos para cada ciclo formativo</p>
         </div>
         <button
           onClick={obrirCrear}
@@ -208,7 +208,7 @@ export default function GestioModuls() {
           <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          Nou Mòdul
+          Nuevo Módulo
         </button>
       </div>
 
@@ -241,7 +241,7 @@ export default function GestioModuls() {
 
       {/* Nom complet del cicle */}
       <p className="text-gray-500 text-sm mb-4">
-        Mostrant mòduls de: <span className="font-medium text-gray-700">{CICLE_LABELS[cicleSeleccionat]}</span>
+        Mostrando módulos de: <span className="font-medium text-gray-700">{CICLE_LABELS[cicleSeleccionat]}</span>
       </p>
 
       {/* Llista de mòduls */}
@@ -254,9 +254,9 @@ export default function GestioModuls() {
           <svg className="w-12 h-12 text-gray-300 mx-auto mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          <p className="text-gray-400 font-medium">No hi ha mòduls per a {cicleSeleccionat}</p>
+          <p className="text-gray-400 font-medium">No hay módulos para {cicleSeleccionat}</p>
           <button onClick={obrirCrear} className="mt-3 text-indigo-500 text-sm hover:underline">
-            Crea el primer mòdul →
+            Crea el primer módulo →
           </button>
         </div>
       ) : (
@@ -267,7 +267,7 @@ export default function GestioModuls() {
             if (modulsCurs.length === 0) return null;
             return (
               <div key={curs} className="mb-6">
-                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">{curs}r curs</h3>
+                <h3 className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">{curs}º curso</h3>
                 <div className="space-y-2">
                   {modulsCurs.map((m) => (
                     <ModulAdminCard
@@ -281,7 +281,7 @@ export default function GestioModuls() {
               </div>
             );
           })}
-          <p className="text-xs text-gray-400 mt-2">{moduls.length} mòdul{moduls.length !== 1 ? "s" : ""} en total</p>
+          <p className="text-xs text-gray-400 mt-2">{moduls.length} módulo{moduls.length !== 1 ? "s" : ""} en total</p>
         </>
       )}
 
@@ -291,7 +291,7 @@ export default function GestioModuls() {
           <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-xl font-bold text-gray-800">
-                {modal.tipus === "crear" ? "Nou mòdul" : "Editar mòdul"}
+                {modal.tipus === "crear" ? "Nuevo módulo" : "Editar módulo"}
               </h3>
               <button onClick={tancarModal} className="p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 transition">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

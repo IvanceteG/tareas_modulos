@@ -61,7 +61,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          {/* RUTA DETALL MÒDUL - estudiante ve sus tareas */}
+          {/* Ruta de detalle de módulo - el estudiante ve sus tareas */}
           <Route
             path="/estudiante/modulos/:moduloEstudianteId"
             element={
@@ -71,7 +71,7 @@ function App() {
             }
           />
 
-          {/* Ruta de gestió de mòduls per admin - integrada al dashboard */}
+          {/* Ruta de gestión de módulos para admin - integrada al dashboard */}
           <Route
             path="/admin/modulos"
             element={
