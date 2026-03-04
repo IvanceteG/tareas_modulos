@@ -44,7 +44,7 @@ export interface Tarea {
   /** Interficie para la tarea, con todo lo necesario */
 }
 
-export type CicloFormativo = 'DAW' | 'DAM' | 'ASIX' | 'SMR'; /** Aquí van todos los ciclos disponibles para cada estudiante */
+export type CicloFormativo = 'DAW' | 'DAM' | 'ASIR' | 'SMR'; /** Aquí van todos los ciclos disponibles para cada estudiante */
 
 export interface Cicle {
   id: string;

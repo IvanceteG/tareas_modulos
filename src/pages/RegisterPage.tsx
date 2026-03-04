@@ -14,7 +14,7 @@ const moduloEstudianteRepo = new LocalStorageModuloEstudianteRepository();
 const CICLOS: { value: CicloFormativo; label: string; desc: string; color: string }[] = [
   { value: "DAW",  label: "DAW",  desc: "Desarrollo de Aplicaciones Web",           color: "indigo"  },
   { value: "DAM",  label: "DAM",  desc: "Desarrollo de Aplicaciones Multiplataforma", color: "violet"  },
-  { value: "ASIX", label: "ASIX", desc: "Administración de Sistemas en Red",        color: "blue"    },
+  { value: "ASIR", label: "ASIR", desc: "Administración de Sistemas en Red",        color: "blue"    },
   { value: "SMR",  label: "SMR",  desc: "Sistemas Microinformáticos y Redes",       color: "cyan"    },
 ];
 
