@@ -1,17 +1,25 @@
 import React from 'react';
 import { type Cicle } from '../types/index';
 
+
+//interficie para definir las props que el componente CicleSelector va a recibir, utilizamos Cicle que importamos de 
+// types/index para tipar el array de ciclos, 
+// selectedCicleId es un string o null, es decir, si es null significa que no se ha seleccionado ningún ciclo, y onSelect es una función que recibe un string y no devuelve nada (void)
 interface CicleSelectorProps {
   cicles: Cicle[];
   selectedCicleId: string | null;
   onSelect: (id: string) => void;
 }
 
+// Componente para seleccionar un ciclo formativo, 
+// React.FC es una forma de definir componentes funcionales con TypeScript
+// Utilizamos la interficie CIcleSelectorProps para tipar las props del componente
 export const CicleSelector: React.FC<CicleSelectorProps> = ({ 
   cicles, 
   selectedCicleId, 
   onSelect 
 }) => {
+
   return (
     <div className="mb-8">
       <label className="block text-sm font-medium text-gray-700 mb-3">

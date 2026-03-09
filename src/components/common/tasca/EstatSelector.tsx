@@ -1,22 +1,20 @@
-import type { Tarea } from "../../../types";
-import { Clock, Loader, CheckCircle2, ChevronDown } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import type { Tarea } from "../../../types"; 
+// Tipo TypeScript que define la estructura de una tarea
 
+import { Clock, Loader, CheckCircle2, ChevronDown } from "lucide-react"; 
+// Iconos de la librería Lucide React
 
-export const ESTATS_TASCA: Record<
-  Tarea["estado"],
-  {
-    label: string;
-    /** Classes Tailwind per al badge */
-    badgeClass: string;
-    /** Classes Tailwind per al fons de la card quan és aquest estat */
-    cardBorderClass: string;
-    /** Icona de Lucide React */
-    Icon: React.ElementType;
-    /** Color de la icona */
-    iconClass: string;
-  }
-> = {
+import { useState, useRef, useEffect } from "react"; 
+// Hooks de React para estado, referencias a DOM y efectos
+
+// Configuración de cada estado de tarea
+export const ESTATS_TASCA: Record<Tarea["estado"], {
+  label: string; // Texto visible
+  badgeClass: string; // Clases Tailwind para el badge
+  cardBorderClass: string; // Clases Tailwind para el borde de la card
+  Icon: React.ElementType; // Icono correspondiente
+  iconClass: string; // Clases para el color del icono
+}> = {
   pendiente: {
     label: "Pendiente",
     badgeClass: "bg-yellow-50 text-yellow-700 border-yellow-200",
@@ -40,28 +38,28 @@ export const ESTATS_TASCA: Record<
   },
 };
 
-// Ordre de transició natural entre estats (per al botó ràpid)
+// Orden natural de los estados (para el dropdown)
 const ORDRE_ESTATS: Tarea["estado"][] = ["pendiente", "en-progreso", "completada"];
 
-// Props 
+// Props del componente
 interface EstatSelectorProps {
-  /** Estat actual de la tasca */
-  estat: Tarea["estado"];
-  /** Callback cridat quan l'usuari selecciona un nou estat */
-  onCanvi: (nouEstat: Tarea["estado"]) => void;
-  /** Si és true, mostra un spinner mentre es guarda (optimistic update) */
-  isGuardant?: boolean;
+  estat: Tarea["estado"]; // Estado actual
+  onCanvi: (nouEstat: Tarea["estado"]) => void; // Callback al cambiar estado
+  isGuardant?: boolean; // Si está guardando (optimistic update)
 }
 
-
+// Componente principal
 export default function EstatSelector({ estat, onCanvi, isGuardant = false }: EstatSelectorProps) {
-  const [obert, setObert] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const [obert, setObert] = useState(false); 
+  // Estado para abrir/cerrar dropdown
+  const ref = useRef<HTMLDivElement>(null); 
+  // Referencia al contenedor principal (para clicks fuera)
 
-  const config = ESTATS_TASCA[estat];
-  const { Icon } = config;
+  const config = ESTATS_TASCA[estat]; 
+  const { Icon } = config; 
+  // Configuración del estado actual
 
-  // Tanca el dropdown quan l'usuari clica fora del component
+  // Cierra el dropdown al clicar fuera
   useEffect(() => {
     const handleClickFora = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) {
@@ -72,21 +70,22 @@ export default function EstatSelector({ estat, onCanvi, isGuardant = false }: Es
     return () => document.removeEventListener("mousedown", handleClickFora);
   }, []);
 
+  // Maneja la selección de un nuevo estado
   const handleSeleccio = (nouEstat: Tarea["estado"]) => {
     if (nouEstat === estat) {
       setObert(false);
       return;
     }
-    onCanvi(nouEstat);
-    setObert(false);
+    onCanvi(nouEstat); // Llama al callback del padre
+    setObert(false);    // Cierra dropdown
   };
 
   return (
     <div ref={ref} className="relative">
-      {/* Badge / botó que mostra l'estat actual */}
+      {/* Badge/botón que muestra el estado actual */}
       <button
-        onClick={() => setObert((o) => !o)}
-        disabled={isGuardant}
+        onClick={() => setObert((o) => !o)} // Toggle del dropdown
+        disabled={isGuardant} // Deshabilitado si está guardando
         className={`
           inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold
           transition-all duration-150 select-none
@@ -97,7 +96,7 @@ export default function EstatSelector({ estat, onCanvi, isGuardant = false }: Es
         aria-haspopup="listbox"
         aria-expanded={obert}
       >
-        {/* Icona: spinner si guarda, icona d'estat si no */}
+        {/* Icono: spinner si está guardando, icono del estado si no */}
         {isGuardant ? (
           <span className="inline-block h-3 w-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
         ) : (
@@ -110,7 +109,7 @@ export default function EstatSelector({ estat, onCanvi, isGuardant = false }: Es
         />
       </button>
 
-      {/* Dropdown amb la llista d'estats */}
+      {/* Dropdown con los posibles estados */}
       {obert && (
         <div
           role="listbox"
