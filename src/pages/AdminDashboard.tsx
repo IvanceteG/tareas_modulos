@@ -2,22 +2,26 @@ import { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import GestioModuls from "../components/admin/GestioModuls";
 
+// Tipo union que limita las secciones posibles del dashboard a solo dos valores
 type Seccion = "inicio" | "modulos";
 
 export default function AdminDashboard() {
   const { user } = useAuth();
+  // Estado que controla qué sección se muestra en el contenido principal
   const [seccion, setSeccion] = useState<Seccion>("inicio");
 
   return (
     <div className="min-h-screen bg-slate-900 flex">
-      {/* Sidebar escritorio */}
+      {/* Sidebar escritorio - solo visible en pantallas medianas y grandes (hidden md:flex) */}
       <aside className="w-64 bg-slate-950 border-r border-slate-800 flex-shrink-0 hidden md:flex flex-col">
         <div className="px-5 py-6 border-b border-slate-800">
           <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Panel</p>
           <p className="text-lg font-bold text-white">Administrador</p>
+          {/* user?.name usa optional chaining por si user es null */}
           <p className="text-sm text-slate-400 truncate">{user?.name}</p>
         </div>
 
+        {/* Navegación del sidebar con items para cada sección */}
         <nav className="flex-1 px-3 py-4 space-y-1">
           <NavItem
             activo={seccion === "inicio"}
@@ -44,13 +48,14 @@ export default function AdminDashboard() {
 
       {/* Contenido principal */}
       <main className="flex-1 overflow-auto">
-        {/* Tabs para móvil */}
+        {/* Tabs para móvil - solo visibles en pantallas pequeñas (md:hidden) */}
         <div className="md:hidden bg-slate-950 border-b border-slate-800 px-4 py-3 flex gap-3 overflow-x-auto">
           <MobileTab activo={seccion === "inicio"} onClick={() => setSeccion("inicio")} label="Inicio" />
           <MobileTab activo={seccion === "modulos"} onClick={() => setSeccion("modulos")} label="Módulos" />
         </div>
 
         <div className="max-w-5xl mx-auto px-4 md:px-8 py-8">
+          {/* Renderizado condicional: muestra el componente de la sección activa */}
           {seccion === "inicio" && <SeccionInicio user={user} onNavegar={setSeccion} />}
           {seccion === "modulos" && <GestioModuls />}
         </div>
@@ -59,6 +64,8 @@ export default function AdminDashboard() {
   );
 }
 
+// Componente de item de navegación del sidebar.
+// Resalta el item activo con clases de color diferentes al inactivo
 function NavItem({ activo, onClick, icon, label }: {
   activo: boolean;
   onClick: () => void;
@@ -80,6 +87,7 @@ function NavItem({ activo, onClick, icon, label }: {
   );
 }
 
+// Versión móvil del NavItem con estilo de pill/pastilla redondeada
 function MobileTab({ activo, onClick, label }: { activo: boolean; onClick: () => void; label: string }) {
   return (
     <button
@@ -93,6 +101,8 @@ function MobileTab({ activo, onClick, label }: { activo: boolean; onClick: () =>
   );
 }
 
+// Sección de inicio con tarjetas de acceso rápido a las funcionalidades del admin.
+// onNavegar permite navegar a otra sección desde el interior de este componente
 function SeccionInicio({ user, onNavegar }: { user: any; onNavegar: (s: Seccion) => void }) {
   return (
     <div>
@@ -123,6 +133,8 @@ function SeccionInicio({ user, onNavegar }: { user: any; onNavegar: (s: Seccion)
   );
 }
 
+// Tarjeta individual del dashboard. Acepta un onClick opcional y puede estar deshabilitada.
+// deshabilitado?: boolean usa ? porque es un prop opcional (puede no pasarse)
 function TarjetaDashboard({ titulo, descripcion, icono, color, etiquetaBoton, onClick, deshabilitado }: {
   titulo: string;
   descripcion: string;

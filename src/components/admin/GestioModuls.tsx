@@ -1,14 +1,23 @@
+// Importa hooks de React: useState para estados, useEffect para efectos, useCallback para evitar recrear funciones
 import { useState, useEffect, useCallback } from "react";
+
+// Importa los tipos necesarios para tipar los datos
 import type { Modulo, CicloFormativo } from "../../types";
+
+// Repositorios para acceder a los datos persistidos en localStorage
 import { LocalStorageModuloRepository } from "../../data/repositories/LocalStorageModuloRepository";
 import { LocalStorageModuloEstudianteRepository } from "../../data/repositories/LocalStorageModuloEstudianteRepository";
 import { LocalStorageUsuarioRepository } from "../../data/repositories/LocalStorageUsuarioRepository";
+
+// Componentes hijos para renderizar las tarjetas y los modales
 import ModulAdminCard from "./ModulAdminCard";
 import ModulForm from "./ModulForm";
 import ConfirmDeleteDialog from "./ConfirmDeleteDialog";
 
+// Array de ciclos formativos disponibles para filtrar la lista
 const CICLES: CicloFormativo[] = ["DAW", "DAM", "ASIR", "SMR"];
 
+// Nombres completos de los ciclos para mostrar debajo del selector
 const CICLE_LABELS: Record<CicloFormativo, string> = {
   DAW: "Desarrollo de Aplicaciones Web",
   DAM: "Desarrollo de Aplicaciones Multiplataforma",
@@ -16,12 +25,15 @@ const CICLE_LABELS: Record<CicloFormativo, string> = {
   SMR: "Sistemas Microinformáticos y Redes",
 };
 
+// Tipo discriminado para el estado del modal.
+// El campo 'tipus' actúa como discriminador: TypeScript sabe qué propiedades extra tiene según su valor
 type Modal =
-  | { tipus: "crear" }
-  | { tipus: "editar"; modulo: Modulo }
-  | { tipus: "eliminar"; modulo: Modulo }
-  | null;
+  | { tipus: "crear" }                       // Sin datos extra: solo se muestra el formulario vacío
+  | { tipus: "editar"; modulo: Modulo }       // Con datos del módulo a editar
+  | { tipus: "eliminar"; modulo: Modulo }     // Con datos del módulo a eliminar
+  | null;                                    // null = ningún modal abierto
 
+// Instancias únicas fuera del componente para evitar recreación en cada render
 const modulRepo = new LocalStorageModuloRepository();
 const modulEstudiantRepo = new LocalStorageModuloEstudianteRepository();
 const usuarioRepo = new LocalStorageUsuarioRepository();

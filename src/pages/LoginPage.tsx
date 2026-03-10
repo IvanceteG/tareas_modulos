@@ -1,20 +1,35 @@
+// Importa hooks de React para estado y efectos secundarios
 import { useState, useEffect } from "react";
+
+// Importa useNavigate para redirigir y Link para navegación sin recarga
 import { useNavigate, Link } from "react-router-dom";
+
+// Importa el hook de autenticación para acceder a login, error, user e isLoading
 import { useAuth } from "../contexts/AuthContext";
+
+// Importa iconos de la librería Lucide React para el diseño del formulario
 import { BookOpen, Mail, Lock, LogIn, AlertCircle } from "lucide-react";
 
+// Página de login con diseño de dos paneles: branding (izquierda) y formulario (derecha).
+// Usa useEffect para redirigir automáticamente si el usuario ya está autenticado
 export default function LoginPage() {
   const navigate = useNavigate();
+  // Desestructura las funciones y estados necesarios del contexto de auth
   const { login, error, user, isLoading } = useAuth();
 
+  // Estado local para los campos del formulario
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  // useEffect observa el estado 'user': si cambia a un usuario autenticado, redirige según su rol.
+  // El array [user] hace que solo se ejecute cuando 'user' cambia
   useEffect(() => {
     if (user?.role === "estudiante") navigate("/estudiante/modulos");
     else if (user?.role === "admin") navigate("/admin");
   }, [user]);
 
+  // Previene el comportamiento por defecto del form (recarga de página)
+  // y llama al login del contexto con los valores actuales del formulario
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     await login(email, password);
@@ -22,9 +37,9 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex">
-      {/* Panel izquierdo — branding */}
+      {/* Panel izquierdo — branding (solo visible en pantallas grandes lg:flex) */}
       <div className="hidden lg:flex lg:w-1/2 bg-slate-950 flex-col justify-between p-12 relative overflow-hidden">
-        {/* Fondo decorativo */}
+        {/* Fondo decorativo con gradientes radiales y grid sutil */}
         <div className="absolute inset-0 pointer-events-none">
           <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top_left,_rgba(99,102,241,0.18)_0%,_transparent_60%)]" />
           <div className="absolute bottom-0 right-0 w-full h-full bg-[radial-gradient(ellipse_at_bottom_right,_rgba(139,92,246,0.12)_0%,_transparent_60%)]" />
@@ -40,7 +55,7 @@ export default function LoginPage() {
           <span className="text-white font-bold text-xl tracking-tight">Tareas Módulos</span>
         </div>
 
-        {/* Texto central */}
+        {/* Texto central con descripción de la app */}
         <div className="relative z-10 space-y-6">
 
           <h2 className="text-4xl font-bold text-white leading-tight">
@@ -53,7 +68,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        {/* Stats decorativas */}
+        {/* Stats decorativas renderizadas con .map() para evitar repetición de código */}
         <div className="relative z-10 flex gap-6">
           {[
             { label: "Ciclos formativos", value: "4" },
@@ -68,11 +83,11 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Panel derecho — formulario */}
+      {/* Panel derecho — formulario de login */}
       <div className="flex-1 bg-slate-900 flex items-center justify-center p-6 lg:p-12">
         <div className="w-full max-w-md">
 
-          {/* Logo móvil */}
+          {/* Logo móvil: solo visible cuando el panel izquierdo está oculto (lg:hidden) */}
           <div className="flex lg:hidden items-center gap-3 mb-10">
             <div className="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center">
               <BookOpen size={17} className="text-white" />
@@ -85,7 +100,7 @@ export default function LoginPage() {
             <p className="text-slate-400 text-sm mt-1">Introduce tus credenciales para continuar</p>
           </div>
 
-          {/* Error */}
+          {/* Mensaje de error: solo se renderiza si 'error' no es null */}
           {error && (
             <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-xl px-4 py-3 mb-6">
               <AlertCircle size={15} className="flex-shrink-0" />
@@ -94,7 +109,7 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Email */}
+            {/* Campo de email con icóno decorativo posicionado absolutamente */}
             <div className="space-y-2">
               <label className="block text-sm font-medium text-slate-300">
                 Correo electrónico
@@ -112,7 +127,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Contraseña */}
+            {/* Campo de contraseña con icóno decorativo */}
             <div className="space-y-2">
               <label className="block text-sm font-medium text-slate-300">
                 Contraseña
@@ -130,7 +145,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            {/* Botón submit */}
+            {/* Botón submit: muestra spinner mientras isLoading es true, botón normal si no */}
             <button
               type="submit"
               disabled={isLoading}
@@ -144,7 +159,7 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Credenciales de prueba */}
+          {/* Caja con credenciales de demo para pruebas rápidas */}
           <div className="mt-6 p-4 bg-slate-800/50 border border-slate-700/60 rounded-xl">
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Cuenta de demo</p>
             <div className="flex items-center justify-between">
@@ -153,6 +168,7 @@ export default function LoginPage() {
             </div>
           </div>
 
+          {/* Enlace a la página de registro para usuarios nuevos */}
           <p className="text-center text-sm text-slate-500 mt-6">
             ¿No tienes cuenta?{" "}
             <Link to="/register" className="text-indigo-400 font-medium hover:text-indigo-300 transition-colors">

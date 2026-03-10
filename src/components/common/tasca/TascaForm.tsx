@@ -1,3 +1,4 @@
+// Hooks y tipos necesarios
 import { useState, useEffect } from "react";
 import type { Tarea } from "../../../types";
 import { X } from "lucide-react";
@@ -7,21 +8,24 @@ interface TascaFormProps {
   /** Si se pasa una tarea, el formulario actúa en modo edición */
   tareaInicial?: Tarea;
   /** Callback que se ejecuta al guardar (crear o editar) */
-  onSave: (dades: Omit<Tarea, "id" | "fechaCreacion" | "moduloId" | "estudianteId">) => void;
+  onSave: (
+    dades: Omit<Tarea, "id" | "fechaCreacion" | "moduloId" | "estudianteId">
+  ) => void;
   /** Callback para cancelar y cerrar el formulario */
   onCancel: () => void;
 }
 
+// Componente principal
 export default function TascaForm({ tareaInicial, onSave, onCancel }: TascaFormProps) {
-  // Estado del formulario
-  const [titol, setTitol] = useState("");
-  const [descripcio, setDescripcio] = useState("");
-  const [dataVenciment, setDataVenciment] = useState("");
-  const [estat, setEstat] = useState<Tarea["estado"]>("pendiente");
-  const [nota, setNota] = useState<string>("");
-  const [errors, setErrors] = useState<{ titol?: string; nota?: string }>({});
+  // Estados internos del formulario
+  const [titol, setTitol] = useState(""); // Título
+  const [descripcio, setDescripcio] = useState(""); // Descripción
+  const [dataVenciment, setDataVenciment] = useState(""); // Fecha de vencimiento
+  const [estat, setEstat] = useState<Tarea["estado"]>("pendiente"); // Estado de la tarea
+  const [nota, setNota] = useState<string>(""); // Nota de la tarea
+  const [errors, setErrors] = useState<{ titol?: string; nota?: string }>({}); // Errores de validación
 
-  // Si recibimos una tarea inicial (modo edición), llenamos el formulario
+  // Si recibimos una tarea inicial (modo edición), rellenamos el formulario
   useEffect(() => {
     if (tareaInicial) {
       setTitol(tareaInicial.titulo);
@@ -32,27 +36,30 @@ export default function TascaForm({ tareaInicial, onSave, onCancel }: TascaFormP
     }
   }, [tareaInicial]);
 
-  // Valida el formulario y devuelve si es válido
+  // Función para validar los campos
   const validar = (): boolean => {
     const nous: { titol?: string; nota?: string } = {};
 
+    // Validamos título obligatorio
     if (!titol.trim()) {
       nous.titol = "El título es obligatorio";
     }
 
+    // Validamos nota opcional entre 0 y 10
     if (nota !== "" && (isNaN(Number(nota)) || Number(nota) < 0 || Number(nota) > 10)) {
       nous.nota = "La nota debe ser un número entre 0 y 10";
     }
 
-    setErrors(nous);
-    return Object.keys(nous).length === 0;
+    setErrors(nous); // Guardamos errores
+    return Object.keys(nous).length === 0; // True si no hay errores
   };
 
-  // Maneja el envío del formulario
+  // Función para manejar el submit
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validar()) return;
+    e.preventDefault(); // Prevenimos recarga de página
+    if (!validar()) return; // Validamos, si falla no guardamos
 
+    // Llamamos al callback onSave pasando los datos limpios
     onSave({
       titulo: titol.trim(),
       descripcion: descripcio.trim(),
@@ -62,14 +69,15 @@ export default function TascaForm({ tareaInicial, onSave, onCancel }: TascaFormP
     });
   };
 
+  // Saber si estamos en modo edición
   const esModoEdicio = !!tareaInicial;
 
   return (
-    // Overlay oscuro que cubre la pantalla (modal)
+    // Overlay oscuro modal
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
         
-        {/* Cabecera del modal */}
+        {/* Cabecera del modal con título y botón cerrar */}
         <div className="flex justify-between items-center px-6 py-4 border-b border-gray-100">
           <h2 className="text-lg font-bold text-gray-800">
             {esModoEdicio ? "Editar tarea" : "Nueva tarea"}
@@ -84,8 +92,8 @@ export default function TascaForm({ tareaInicial, onSave, onCancel }: TascaFormP
 
         {/* Cuerpo del formulario */}
         <form onSubmit={handleSubmit} className="px-6 py-5 space-y-4">
-          
-          {/* Campo: Título (obligatorio) */}
+
+          {/* Campo título (obligatorio) */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1">
               Título <span className="text-red-500">*</span>
@@ -99,12 +107,10 @@ export default function TascaForm({ tareaInicial, onSave, onCancel }: TascaFormP
                 errors.titol ? "border-red-400 bg-red-50" : "border-gray-200 bg-gray-50"
               }`}
             />
-            {errors.titol && (
-              <p className="text-xs text-red-500 mt-1">{errors.titol}</p>
-            )}
+            {errors.titol && <p className="text-xs text-red-500 mt-1">{errors.titol}</p>}
           </div>
 
-          {/* Campo: Descripción (opcional) */}
+          {/* Campo descripción (opcional) */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1">
               Descripción
@@ -118,10 +124,10 @@ export default function TascaForm({ tareaInicial, onSave, onCancel }: TascaFormP
             />
           </div>
 
-          {/* Fila: Fecha vencimiento + Estado */}
+          {/* Fila con fecha vencimiento y estado */}
           <div className="grid grid-cols-2 gap-3">
             
-            {/* Campo: Fecha de vencimiento (opcional) */}
+            {/* Campo fecha vencimiento */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1">
                 Fecha de vencimiento
@@ -134,7 +140,7 @@ export default function TascaForm({ tareaInicial, onSave, onCancel }: TascaFormP
               />
             </div>
 
-            {/* Campo: Estado */}
+            {/* Campo estado */}
             <div>
               <label className="block text-sm font-semibold text-gray-700 mb-1">
                 Estado
@@ -151,7 +157,7 @@ export default function TascaForm({ tareaInicial, onSave, onCancel }: TascaFormP
             </div>
           </div>
 
-          {/* Campo: Nota (opcional, solo si está editando o completada) */}
+          {/* Campo nota (opcional) */}
           <div>
             <label className="block text-sm font-semibold text-gray-700 mb-1">
               Nota <span className="text-gray-400 font-normal">(0–10, opcional)</span>
@@ -168,12 +174,10 @@ export default function TascaForm({ tareaInicial, onSave, onCancel }: TascaFormP
                 errors.nota ? "border-red-400 bg-red-50" : "border-gray-200 bg-gray-50"
               }`}
             />
-            {errors.nota && (
-              <p className="text-xs text-red-500 mt-1">{errors.nota}</p>
-            )}
+            {errors.nota && <p className="text-xs text-red-500 mt-1">{errors.nota}</p>}
           </div>
 
-          {/* Botones de acción */}
+          {/* Botones acción: Guardar / Cancelar */}
           <div className="flex gap-3 pt-2">
             <button
               type="submit"

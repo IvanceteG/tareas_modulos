@@ -1,16 +1,20 @@
+// Importamos React y tipos necesarios
 import { useState, useEffect } from "react";
 import type { Modulo, CicloFormativo } from "../../types";
 
+// Props que recibe el formulario
 interface ModulFormProps {
-  modulo?: Modulo;
-  onGuardar: (datos: Omit<Modulo, "id">) => void;
-  onCancel: () => void;
-  isLoading?: boolean;
-  error?: string | null;
+  modulo?: Modulo; // Si se pasa, el formulario está en modo edición
+  onGuardar: (datos: Omit<Modulo, "id">) => void; // Callback al guardar
+  onCancel: () => void; // Callback al cancelar
+  isLoading?: boolean; // Flag para mostrar spinner y deshabilitar botones
+  error?: string | null; // Mensaje de error global
 }
 
+// Lista de ciclos formativos disponibles
 const CICLOS: CicloFormativo[] = ["DAW", "DAM", "ASIR", "SMR"];
 
+// Etiquetas descriptivas de cada ciclo
 const CICLO_LABELS: Record<CicloFormativo, string> = {
   DAW: "Desarrollo de Aplicaciones Web",
   DAM: "Desarrollo de Aplicaciones Multiplataforma",
@@ -18,12 +22,15 @@ const CICLO_LABELS: Record<CicloFormativo, string> = {
   SMR: "Sistemas Microinformáticos y Redes",
 };
 
+// Componente principal del formulario
 export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, error }: ModulFormProps) {
+  // Estados locales para inputs
   const [nombre, setNombre] = useState(modulo?.nombre ?? "");
   const [curso, setCurso] = useState<1 | 2>(modulo?.curso ?? 1);
   const [ciclo, setCiclo] = useState<CicloFormativo>(modulo?.cicloFormativo ?? "DAW");
-  const [errores, setErrores] = useState<{ nombre?: string }>({});
+  const [errores, setErrores] = useState<{ nombre?: string }>({}); // Errores de validación
 
+  // Si cambia el módulo (modo edición), rellenamos los inputs
   useEffect(() => {
     if (modulo) {
       setNombre(modulo.nombre);
@@ -32,21 +39,24 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
     }
   }, [modulo]);
 
+  // Función de validación de formulario
   const validar = (): boolean => {
     const nuevos: typeof errores = {};
     if (!nombre.trim()) nuevos.nombre = "El nombre del módulo es obligatorio";
     setErrores(nuevos);
-    return Object.keys(nuevos).length === 0;
+    return Object.keys(nuevos).length === 0; // Devuelve true si no hay errores
   };
 
+  // Maneja el submit del formulario
   const handleSubmit = () => {
-    if (!validar()) return;
-    onGuardar({ nombre: nombre.trim(), curso, cicloFormativo: ciclo });
+    if (!validar()) return; // No enviar si hay errores
+    onGuardar({ nombre: nombre.trim(), curso, cicloFormativo: ciclo }); // Llama al callback
   };
 
   return (
     <div className="space-y-5">
-      {/* Nombre del módulo */}
+
+      {/* Campo: Nombre del módulo */}
       <div>
         <label className="block text-sm font-medium text-gray-200 mb-1">
           Nombre del módulo <span className="text-red-500">*</span>
@@ -63,7 +73,7 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
         {errores.nombre && <p className="text-red-500 text-xs mt-1">{errores.nombre}</p>}
       </div>
 
-      {/* Curso */}
+      {/* Campo: Curso */}
       <div>
         <label className="block text-sm font-medium text-gray-200 mb-1">
           Curso <span className="text-red-500">*</span>
@@ -86,7 +96,7 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
         </div>
       </div>
 
-      {/* Ciclo formativo */}
+      {/* Campo: Ciclo formativo */}
       <div>
         <label className="block text-sm font-medium text-gray-200 mb-1">
           Ciclo formativo <span className="text-red-500">*</span>
@@ -111,8 +121,9 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
         </div>
       )}
 
-      {/* Botones */}
+      {/* Botones de acción */}
       <div className="flex gap-3 pt-2">
+        {/* Cancelar */}
         <button
           type="button"
           onClick={onCancel}
@@ -121,6 +132,8 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
         >
           Cancelar
         </button>
+
+        {/* Guardar */}
         <button
           type="button"
           onClick={handleSubmit}

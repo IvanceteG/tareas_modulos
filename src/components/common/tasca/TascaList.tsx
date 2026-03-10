@@ -1,3 +1,4 @@
+// Hooks y tipos
 import { useState, useEffect, useCallback, useMemo } from "react";
 import type { Tarea } from "../../../types";
 import { LocalStorageTareaRepository } from "../../../data/repositories/LocalStorageTareaRepository";
@@ -7,34 +8,37 @@ import FiltreTasques from "./FiltreTasques";
 import { ESTATS_TASCA } from "./EstatSelector";
 import { Plus, ClipboardX } from "lucide-react";
 
+// Props que recibe el componente
 interface TascaListProps {
-  moduloId: string;
-  estudianteId: string;
+  moduloId: string;       // ID del módulo al que pertenecen las tareas
+  estudianteId: string;   // ID del estudiante propietario de las tareas
 }
 
-// Instancia única fuera del componente
+// Repositorio único fuera del componente (singleton)
 const tareaRepo = new LocalStorageTareaRepository();
 
 export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
-  const [tareas, setTareas] = useState<Tarea[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [formObert, setFormObert] = useState(false);
-  const [tareaEditant, setTareaEditant] = useState<Tarea | undefined>(undefined);
+  // Estados generales
+  const [tareas, setTareas] = useState<Tarea[]>([]);           // Lista de tareas
+  const [isLoading, setIsLoading] = useState(true);            // Cargando datos
+  const [error, setError] = useState<string | null>(null);     // Mensaje de error
+  const [formObert, setFormObert] = useState(false);           // Modal abierto
+  const [tareaEditant, setTareaEditant] = useState<Tarea | undefined>(undefined); // Tarea que estamos editando
 
-  // Filtros y ordenación
+  // Estados de filtros y ordenación
   const [filtreEstat, setFiltreEstat] = useState<"tots" | Tarea["estado"]>("tots");
-  const [dataInici, setDataInici] = useState("");
-  const [dataFi, setDataFi] = useState("");
+  const [dataInici, setDataInici] = useState("");   // Filtrar desde fecha creación
+  const [dataFi, setDataFi] = useState("");         // Filtrar hasta fecha creación
   const [ordenacio, setOrdenacio] = useState<"fechaCreacion" | "fechaVencimiento" | "estado" | "titulo" | "nota">("fechaCreacion");
   const [direccio, setDireccio] = useState<"asc" | "desc">("desc");
 
+  // Función para cargar tareas desde el repositorio
   const carregarTareas = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     try {
-      const totas = await tareaRepo.getByModuloId(moduloId);
-      const delEstudiant = totas.filter((t) => t.estudianteId === estudianteId);
+      const totas = await tareaRepo.getByModuloId(moduloId);              // Todas las tareas del módulo
+      const delEstudiant = totas.filter((t) => t.estudianteId === estudianteId); // Solo las del estudiante
       setTareas(delEstudiant);
     } catch (err) {
       console.error("Error cargando tareas:", err);
@@ -44,34 +48,44 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
     }
   }, [moduloId, estudianteId]);
 
+  // Carga inicial de tareas
   useEffect(() => {
     carregarTareas();
   }, [carregarTareas]);
 
+  // Abrir modal en modo creación
   const obrirFormCrear = () => { setTareaEditant(undefined); setFormObert(true); };
+
+  // Abrir modal en modo edición
   const obrirFormEditar = (tarea: Tarea) => { setTareaEditant(tarea); setFormObert(true); };
+
+  // Cerrar modal
   const tancarForm = () => { setFormObert(false); setTareaEditant(undefined); };
 
+  // Guardar tarea (crear o actualizar)
   const handleGuardar = async (
     dades: Omit<Tarea, "id" | "fechaCreacion" | "moduloId" | "estudianteId">
   ) => {
     try {
       if (tareaEditant) {
-        await tareaRepo.update(tareaEditant.id, dades);
+        await tareaRepo.update(tareaEditant.id, dades); // Actualizar existente
       } else {
         await tareaRepo.create({
-          ...dades, moduloId, estudianteId,
-          fechaCreacion: new Date().toISOString(),
+          ...dades,
+          moduloId,
+          estudianteId,
+          fechaCreacion: new Date().toISOString(), // Fecha actual
         });
       }
       tancarForm();
-      await carregarTareas();
+      await carregarTareas(); // Recargar lista
     } catch (err) {
       console.error("Error guardando tarea:", err);
       setError("Error en guardar la tasca.");
     }
   };
 
+  // Eliminar tarea
   const handleEliminar = async (id: string) => {
     try {
       await tareaRepo.delete(id);
@@ -82,17 +96,20 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
     }
   };
 
+  // Cambiar estado de la tarea
   const handleCanviEstat = async (id: string, nouEstat: Tarea["estado"]) => {
     await tareaRepo.update(id, { estado: nouEstat });
+    // Actualizamos localmente sin recargar toda la lista
     setTareas((prev) => prev.map((t) => (t.id === id ? { ...t, estado: nouEstat } : t)));
   };
 
+  // Cambiar nota de la tarea
   const handleCanviNota = async (id: string, nota: number | undefined) => {
     await tareaRepo.update(id, { nota });
     setTareas((prev) => prev.map((t) => (t.id === id ? { ...t, nota } : t)));
   };
 
-  // Filtrado y ordenación con useMemo
+  // Filtrar y ordenar tareas (useMemo para optimización)
   const tareasFiltrades = useMemo(() => {
     let result = [...tareas];
 
@@ -106,14 +123,16 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
       result = result.filter((t) => new Date(t.fechaCreacion) >= new Date(dataInici));
     }
 
-    // Filtro por fecha fin
+    // Filtro por fecha fin (hasta fin de día)
     if (dataFi) {
       result = result.filter((t) => new Date(t.fechaCreacion) <= new Date(dataFi + "T23:59:59"));
     }
 
-    // Ordenación
+    // Ordenación según criterio
     const estatOrdre: Record<Tarea["estado"], number> = {
-      "pendiente": 0, "en-progreso": 1, "completada": 2,
+      "pendiente": 0,
+      "en-progreso": 1,
+      "completada": 2,
     };
 
     result.sort((a, b) => {
@@ -141,6 +160,7 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
     return result;
   }, [tareas, filtreEstat, dataInici, dataFi, ordenacio, direccio]);
 
+  // Contadores por estado para badges
   const comptadors = (["pendiente", "en-progreso", "completada"] as Tarea["estado"][]).map(
     (estat) => ({
       estat,
@@ -149,6 +169,7 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
     })
   );
 
+  // Estado de carga
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-16">
@@ -159,6 +180,7 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
 
   return (
     <div>
+      {/* Header con título, badges y botón de nueva tarea */}
       <div className="flex flex-wrap justify-between items-start gap-4 mb-6">
         <div>
           <h3 className="text-xl font-bold text-gray-800">Tareas del módulo</h3>
@@ -185,7 +207,7 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
         </button>
       </div>
 
-      {/* Filtros de tareas */}
+      {/* Filtros */}
       <FiltreTasques
         filtreEstat={filtreEstat}
         dataInici={dataInici}
@@ -199,12 +221,14 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
         onDireccioChange={setDireccio}
       />
 
+      {/* Mensaje de error */}
       {error && (
         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
           {error}
         </div>
       )}
 
+      {/* Contenido de tareas */}
       {tareasFiltrades.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-gray-400">
           <ClipboardX size={40} className="mb-3 opacity-40" />
@@ -230,6 +254,7 @@ export default function TascaList({ moduloId, estudianteId }: TascaListProps) {
         </div>
       )}
 
+      {/* Modal del formulario */}
       {formObert && (
         <TascaForm
           tareaInicial={tareaEditant}
