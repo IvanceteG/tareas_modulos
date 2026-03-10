@@ -211,10 +211,9 @@ export default function ModulDetallPage() {
       {/* Contenido principal dividido en dos secciones */}
       <div className="max-w-6xl mx-auto px-6 py-8 space-y-8">
 
-        {/* Sección para gestionar notas y cambiar el estado del módulo */}
+        {/* Sección para actualizar el estado local con el objeto devuelto por el repositorio */}
         <GestioNotesModul
           moduloEstudiante={moduloEstudiante}
-          {/* onGuardat actualiza el estado local con el objeto devuelto por el repositorio */}
           onGuardat={(actualizado) => setModuloEstudiante(actualizado)}
         />
 
