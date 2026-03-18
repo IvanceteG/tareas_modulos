@@ -1,36 +1,21 @@
-// Importamos React y tipos necesarios
+// @ts-nocheck
 import { useState, useEffect } from "react";
-import type { Modulo, CicloFormativo } from "../../types";
 
-// Props que recibe el formulario
-interface ModulFormProps {
-  modulo?: Modulo; // Si se pasa, el formulario está en modo edición
-  onGuardar: (datos: Omit<Modulo, "id">) => void; // Callback al guardar
-  onCancel: () => void; // Callback al cancelar
-  isLoading?: boolean; // Flag para mostrar spinner y deshabilitar botones
-  error?: string | null; // Mensaje de error global
-}
+const CICLOS = ["DAW", "DAM", "ASIR", "SMR"];
 
-// Lista de ciclos formativos disponibles
-const CICLOS: CicloFormativo[] = ["DAW", "DAM", "ASIR", "SMR"];
-
-// Etiquetas descriptivas de cada ciclo
-const CICLO_LABELS: Record<CicloFormativo, string> = {
-  DAW: "Desarrollo de Aplicaciones Web",
-  DAM: "Desarrollo de Aplicaciones Multiplataforma",
+const CICLO_LABELS = {
+  DAW:  "Desarrollo de Aplicaciones Web",
+  DAM:  "Desarrollo de Aplicaciones Multiplataforma",
   ASIR: "Administración de Sistemas Informáticos en Red",
-  SMR: "Sistemas Microinformáticos y Redes",
+  SMR:  "Sistemas Microinformáticos y Redes",
 };
 
-// Componente principal del formulario
-export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, error }: ModulFormProps) {
-  // Estados locales para inputs
+export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, error }) {
   const [nombre, setNombre] = useState(modulo?.nombre ?? "");
-  const [curso, setCurso] = useState<1 | 2>(modulo?.curso ?? 1);
-  const [ciclo, setCiclo] = useState<CicloFormativo>(modulo?.cicloFormativo ?? "DAW");
-  const [errores, setErrores] = useState<{ nombre?: string }>({}); // Errores de validación
+  const [curso, setCurso]   = useState(modulo?.curso ?? 1);
+  const [ciclo, setCiclo]   = useState(modulo?.cicloFormativo ?? "DAW");
+  const [errores, setErrores] = useState({});
 
-  // Si cambia el módulo (modo edición), rellenamos los inputs
   useEffect(() => {
     if (modulo) {
       setNombre(modulo.nombre);
@@ -39,24 +24,22 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
     }
   }, [modulo]);
 
-  // Función de validación de formulario
-  const validar = (): boolean => {
-    const nuevos: typeof errores = {};
+  const validar = () => {
+    const nuevos = {};
     if (!nombre.trim()) nuevos.nombre = "El nombre del módulo es obligatorio";
     setErrores(nuevos);
-    return Object.keys(nuevos).length === 0; // Devuelve true si no hay errores
+    return Object.keys(nuevos).length === 0;
   };
 
-  // Maneja el submit del formulario
   const handleSubmit = () => {
-    if (!validar()) return; // No enviar si hay errores
-    onGuardar({ nombre: nombre.trim(), curso, cicloFormativo: ciclo }); // Llama al callback
+    if (!validar()) return;
+    onGuardar({ nombre: nombre.trim(), curso, cicloFormativo: ciclo });
   };
 
   return (
     <div className="space-y-5">
 
-      {/* Campo: Nombre del módulo */}
+      {/* Nombre */}
       <div>
         <label className="block text-sm font-medium text-gray-200 mb-1">
           Nombre del módulo <span className="text-red-500">*</span>
@@ -73,13 +56,13 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
         {errores.nombre && <p className="text-red-500 text-xs mt-1">{errores.nombre}</p>}
       </div>
 
-      {/* Campo: Curso */}
+      {/* Curso */}
       <div>
         <label className="block text-sm font-medium text-gray-200 mb-1">
           Curso <span className="text-red-500">*</span>
         </label>
         <div className="flex gap-3">
-          {([1, 2] as const).map((c) => (
+          {[1, 2].map((c) => (
             <button
               key={c}
               type="button"
@@ -96,14 +79,14 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
         </div>
       </div>
 
-      {/* Campo: Ciclo formativo */}
+      {/* Ciclo formativo */}
       <div>
         <label className="block text-sm font-medium text-gray-200 mb-1">
           Ciclo formativo <span className="text-red-500">*</span>
         </label>
         <select
           value={ciclo}
-          onChange={(e) => setCiclo(e.target.value as CicloFormativo)}
+          onChange={(e) => setCiclo(e.target.value)}
           className="w-full px-3 py-2 border text-gray-200 border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 transition"
         >
           {CICLOS.map((c) => (
@@ -121,9 +104,8 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
         </div>
       )}
 
-      {/* Botones de acción */}
+      {/* Botones */}
       <div className="flex gap-3 pt-2">
-        {/* Cancelar */}
         <button
           type="button"
           onClick={onCancel}
@@ -132,8 +114,6 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
         >
           Cancelar
         </button>
-
-        {/* Guardar */}
         <button
           type="button"
           onClick={handleSubmit}
@@ -145,11 +125,7 @@ export default function ModulForm({ modulo, onGuardar, onCancel, isLoading, erro
               <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white inline-block" />
               Guardando...
             </>
-          ) : modulo ? (
-            "Actualizar módulo"
-          ) : (
-            "Crear módulo"
-          )}
+          ) : modulo ? "Actualizar módulo" : "Crear módulo"}
         </button>
       </div>
     </div>

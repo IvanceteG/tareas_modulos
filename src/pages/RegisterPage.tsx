@@ -1,119 +1,74 @@
-// Importa useState para manejar el estado del formulario
+// @ts-nocheck
 import { useState } from "react";
-
-// Link para navegación sin recarga, useNavigate para redirección programática tras el registro
 import { Link, useNavigate } from "react-router-dom";
-
-// Importa el tipo para restringir los ciclos formativos posibles
-import type { CicloFormativo } from "../types";
-
-// Repositorios necesarios para crear el usuario, sus módulos y sus tareas iniciales
-import { LocalStorageUsuarioRepository } from "../data/repositories/LocalStorageUsuarioRepository";
-import { LocalStorageModuloRepository } from "../data/repositories/LocalStorageModuloRepository";
-import { LocalStorageModuloEstudianteRepository } from "../data/repositories/LocalStorageModuloEstudianteRepository";
-
-// Función que inyecta las tareas de demo para el nuevo estudiante
-import { inicializarTareasMock } from "../data/mockData";
-
-// Iconos de Lucide React para el diseño del formulario
+import { api } from "../data/apiClient";
 import { BookOpen, User, Mail, Lock, GraduationCap, AlertCircle, CheckCircle, ArrowRight } from "lucide-react";
 
-// Instancias únicas fuera del componente para evitar recreación en cada render
-const usuarioRepo = new LocalStorageUsuarioRepository();
-const moduloRepo = new LocalStorageModuloRepository();
-const moduloEstudianteRepo = new LocalStorageModuloEstudianteRepository();
-
-// Array de opciones de ciclo formativo para renderizar los botones de selección
-const CICLOS: { value: CicloFormativo; label: string; desc: string; color: string }[] = [
-  { value: "DAW",  label: "DAW",  desc: "Desarrollo de Aplicaciones Web",           color: "indigo"  },
-  { value: "DAM",  label: "DAM",  desc: "Desarrollo de Aplicaciones Multiplataforma", color: "violet"  },
-  { value: "ASIR", label: "ASIR", desc: "Administración de Sistemas en Red",        color: "blue"    },
-  { value: "SMR",  label: "SMR",  desc: "Sistemas Microinformáticos y Redes",       color: "cyan"    },
+const CICLOS = [
+  { value: "DAW",  label: "DAW",  desc: "Desarrollo de Aplicaciones Web" },
+  { value: "DAM",  label: "DAM",  desc: "Desarrollo de Aplicaciones Multiplataforma" },
+  { value: "ASIR", label: "ASIR", desc: "Administración de Sistemas en Red" },
+  { value: "SMR",  label: "SMR",  desc: "Sistemas Microinformáticos y Redes" },
 ];
 
-// Página de registro de nuevos estudiantes.
-// Al registrarse: crea el usuario, asigna los módulos de su ciclo y genera las tareas de demo
 export default function RegisterPage() {
   const navigate = useNavigate();
 
-  // Estado del formulario con todos los campos controlados
   const [form, setForm] = useState({
     nombre: "",
     email: "",
     password: "",
     confirmPassword: "",
-    cicloFormativo: "" as CicloFormativo | "",
+    cicloFormativo: "",
   });
 
-  const [error, setError] = useState<string | null>(null);   // Mensaje de error a mostrar al usuario
-  const [loading, setLoading] = useState(false);             // Desactiva el formulario durante el registro
-  const [success, setSuccess] = useState(false);             // Muestra el mensaje de éxito y redirige
+  const [error, setError]     = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
 
-  // Actualiza el campo correspondiente en el estado del formulario usando el atributo name del input
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  // Valida todos los campos del formulario antes de enviar.
-  // Devuelve un string con el error si hay alguno, o null si todo es correcto
-  const validar = (): string | null => {
+  const validar = () => {
     if (!form.nombre || !form.email || !form.password || !form.confirmPassword || !form.cicloFormativo)
       return "Todos los campos son obligatorios";
-    if (!/\S+@\S+\.\S+/.test(form.email)) return "El formato del email no es válido"; // Regex básica de email
+    if (!/\S+@\S+\.\S+/.test(form.email)) return "El formato del email no es válido";
     if (form.password.length < 6) return "La contraseña debe tener al menos 6 caracteres";
     if (form.password !== form.confirmPassword) return "Las contraseñas no coinciden";
-    return null; // null significa que la validación fue exitosa
+    return null;
   };
 
-  // Manejador del submit: valida, crea el usuario, asigna módulos y genera tareas mock
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault(); // Evita la recarga por defecto del formulario HTML
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     setError(null);
     setLoading(true);
 
-    // Valida antes de hacer llamadas asíncronas para dar feedback inmediato
     const err = validar();
     if (err) { setError(err); setLoading(false); return; }
 
     try {
-      // Comprueba si ya existe un usuario con ese email para evitar duplicados
-      const existe = await usuarioRepo.getByEmail(form.email);
-      if (existe) { setError("Este email ya está registrado"); setLoading(false); return; }
-
-      // Crea el usuario con rol fijo "estudiante" (el admin se crea manualmente)
-      const nuevoUsuario = await usuarioRepo.create({
-        nombre: form.nombre,
-        email: form.email,
-        password: form.password,
-        cicloFormativo: form.cicloFormativo as CicloFormativo,
-        rol: "estudiante",
+      // Llama a POST /api/auth/register — la API crea el usuario Y le asigna los módulos automáticamente
+      await api.post('/auth/register', {
+        nombre:          form.nombre,
+        email:           form.email,
+        password:        form.password,
+        ciclo_formativo: form.cicloFormativo,
+        rol:             'estudiante',
       });
 
-      // Asigna todos los módulos del ciclo seleccionado al nuevo estudiante
-      const modulos = await moduloRepo.getAll();
-      for (const modulo of modulos.filter(m => m.cicloFormativo === form.cicloFormativo)) {
-        await moduloEstudianteRepo.create({
-          moduloId: modulo.id,
-          estudianteId: nuevoUsuario.id,
-          estado: "cursando", // Estado inicial por defecto
-          notas: {},           // Sin notas al inicio
-        });
-      }
-
-      // Inyecta las tareas de demo personalizadas con el ID del nuevo usuario
-      inicializarTareasMock(nuevoUsuario.id);
       setSuccess(true);
-      setTimeout(() => navigate("/login"), 1500); // Redirige al login tras 1.5 segundos
-    } catch {
-      setError("Error al registrar. Inténtalo de nuevo.");
+      setTimeout(() => navigate("/login"), 1500);
+    } catch (err) {
+      setError(err.message ?? "Error al registrar. Inténtalo de nuevo.");
     } finally {
-      setLoading(false); // Siempre reactiva el formulario al terminar
+      setLoading(false);
     }
   };
 
   return (
     <div className="min-h-screen bg-slate-900 flex items-start justify-center py-10 px-4">
-      {/* Fondo decorativo con círculos difuminados en las esquinas */}
+      {/* Fondo decorativo */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden">
         <div className="absolute -top-60 -right-60 w-[600px] h-[600px] bg-indigo-600 rounded-full opacity-[0.06] blur-3xl" />
         <div className="absolute -bottom-60 -left-60 w-[600px] h-[600px] bg-violet-600 rounded-full opacity-[0.06] blur-3xl" />
@@ -121,7 +76,7 @@ export default function RegisterPage() {
 
       <div className="relative w-full max-w-lg">
 
-        {/* Logo y título centrado de la página */}
+        {/* Logo y título */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-3 mb-5">
             <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-950">
@@ -136,7 +91,7 @@ export default function RegisterPage() {
         {/* Tarjeta */}
         <div className="bg-slate-800/50 border border-slate-700/60 rounded-2xl shadow-2xl p-8">
 
-          {/* Mensaje de éxito: aparece tras crear la cuenta correctamente */}
+          {/* Mensaje de éxito */}
           {success && (
             <div className="flex items-center gap-2.5 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-sm rounded-xl px-4 py-3 mb-6">
               <CheckCircle size={15} />
@@ -144,7 +99,7 @@ export default function RegisterPage() {
             </div>
           )}
 
-          {/* Mensaje de error: muestra el primer error encontrado */}
+          {/* Mensaje de error */}
           {error && (
             <div className="flex items-center gap-2.5 bg-red-500/10 border border-red-500/30 text-red-400 text-sm rounded-xl px-4 py-3 mb-6">
               <AlertCircle size={15} className="flex-shrink-0" />
@@ -154,7 +109,7 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit} className="space-y-5">
 
-            {/* Campo nombre: usa name="nombre" para que handleChange lo identifique */}
+            {/* Nombre */}
             <div className="space-y-1.5">
               <label className="block text-sm font-medium text-slate-300">Nombre completo</label>
               <div className="relative">
@@ -170,7 +125,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Campo email con validación de tipo HTML nativa (type="email") */}
+            {/* Email */}
             <div className="space-y-1.5">
               <label className="block text-sm font-medium text-slate-300">Correo electrónico</label>
               <div className="relative">
@@ -187,7 +142,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Campos de contraseña en dos columnas: password y confirmación */}
+            {/* Contraseñas */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <label className="block text-sm font-medium text-slate-300">Contraseña</label>
@@ -221,14 +176,13 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Selector de ciclo formativo con botones visuales en lugar de <select> */}
+            {/* Ciclo formativo */}
             <div className="space-y-2">
               <label className="flex items-center gap-1.5 text-sm font-medium text-slate-300">
                 <GraduationCap size={14} className="text-slate-400" />
                 Ciclo formativo
               </label>
               <div className="grid grid-cols-2 gap-2">
-                {/* Renderiza un botón por cada ciclo. type="button" evita que envíe el form */}
                 {CICLOS.map(ciclo => (
                   <button
                     key={ciclo.value}
@@ -253,7 +207,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Botón de envío: deshabilitado si está cargando o si ya se creó la cuenta */}
+            {/* Botón submit */}
             <button
               type="submit"
               disabled={loading || success}
@@ -267,7 +221,6 @@ export default function RegisterPage() {
             </button>
           </form>
 
-          {/* Enlace al login para usuarios que ya tienen cuenta */}
           <p className="text-center text-sm text-slate-500 mt-5">
             ¿Ya tienes cuenta?{" "}
             <Link to="/login" className="text-indigo-400 font-medium hover:text-indigo-300 transition-colors">

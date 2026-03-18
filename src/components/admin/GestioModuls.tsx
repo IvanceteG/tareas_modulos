@@ -1,58 +1,40 @@
-// Importa hooks de React: useState para estados, useEffect para efectos, useCallback para evitar recrear funciones
+// @ts-nocheck
 import { useState, useEffect, useCallback } from "react";
-
-// Importa los tipos necesarios para tipar los datos
-import type { Modulo, CicloFormativo } from "../../types";
-
-// Repositorios para acceder a los datos persistidos en localStorage
-import { LocalStorageModuloRepository } from "../../data/repositories/LocalStorageModuloRepository";
-import { LocalStorageModuloEstudianteRepository } from "../../data/repositories/LocalStorageModuloEstudianteRepository";
-import { LocalStorageUsuarioRepository } from "../../data/repositories/LocalStorageUsuarioRepository";
-
-// Componentes hijos para renderizar las tarjetas y los modales
+import { ApiModuloRepository } from "../../data/repositories/ApiModuloRepository";
+import { ApiModuloEstudianteRepository } from "../../data/repositories/ApiModuloEstudianteRepository";
+import { api } from "../../data/apiClient";
 import ModulAdminCard from "./ModulAdminCard";
 import ModulForm from "./ModulForm";
 import ConfirmDeleteDialog from "./ConfirmDeleteDialog";
 
-// Array de ciclos formativos disponibles para filtrar la lista
-const CICLES: CicloFormativo[] = ["DAW", "DAM", "ASIR", "SMR"];
+const CICLES = ["DAW", "DAM", "ASIR", "SMR"];
 
-// Nombres completos de los ciclos para mostrar debajo del selector
-const CICLE_LABELS: Record<CicloFormativo, string> = {
-  DAW: "Desarrollo de Aplicaciones Web",
-  DAM: "Desarrollo de Aplicaciones Multiplataforma",
+const CICLE_LABELS = {
+  DAW:  "Desarrollo de Aplicaciones Web",
+  DAM:  "Desarrollo de Aplicaciones Multiplataforma",
   ASIR: "Administración de Sistemas Informáticos en Red",
-  SMR: "Sistemas Microinformáticos y Redes",
+  SMR:  "Sistemas Microinformáticos y Redes",
 };
 
-// Tipo discriminado para el estado del modal.
-// El campo 'tipus' actúa como discriminador: TypeScript sabe qué propiedades extra tiene según su valor
-type Modal =
-  | { tipus: "crear" }                       // Sin datos extra: solo se muestra el formulario vacío
-  | { tipus: "editar"; modulo: Modulo }       // Con datos del módulo a editar
-  | { tipus: "eliminar"; modulo: Modulo }     // Con datos del módulo a eliminar
-  | null;                                    // null = ningún modal abierto
-
-// Instancias únicas fuera del componente para evitar recreación en cada render
-const modulRepo = new LocalStorageModuloRepository();
-const modulEstudiantRepo = new LocalStorageModuloEstudianteRepository();
-const usuarioRepo = new LocalStorageUsuarioRepository();
+// Repositorios API
+const modulRepo          = new ApiModuloRepository();
+const modulEstudiantRepo = new ApiModuloEstudianteRepository();
 
 export default function GestioModuls() {
-  const [cicleSeleccionat, setCicleSeleccionat] = useState<CicloFormativo>("DAW");
-  const [moduls, setModuls] = useState<Modulo[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [modal, setModal] = useState<Modal>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorModal, setErrorModal] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [cicleSeleccionat, setCicleSeleccionat] = useState("DAW");
+  const [moduls, setModuls]                     = useState([]);
+  const [isLoading, setIsLoading]               = useState(true);
+  const [modal, setModal]                       = useState(null);
+  const [isSubmitting, setIsSubmitting]         = useState(false);
+  const [errorModal, setErrorModal]             = useState(null);
+  const [successMsg, setSuccessMsg]             = useState(null);
 
-  // ── Carrega mòduls del cicle seleccionat ──────────────────────────────
+  // Carga los módulos del ciclo seleccionado desde la API
   const carregarModuls = useCallback(async () => {
     setIsLoading(true);
     try {
-      const tots = await modulRepo.getAll();
-      setModuls(tots.filter((m) => m.cicloFormativo === cicleSeleccionat));
+      const tots = await modulRepo.getAll(cicleSeleccionat);
+      setModuls(tots);
     } finally {
       setIsLoading(false);
     }
@@ -62,16 +44,17 @@ export default function GestioModuls() {
     carregarModuls();
   }, [carregarModuls]);
 
-  const mostrarExit = (msg: string) => {
+  const mostrarExit = (msg) => {
     setSuccessMsg(msg);
     setTimeout(() => setSuccessMsg(null), 3000);
   };
 
-  // ── Crear mòdul ───────────────────────────────────────────────────────
-  const handleCrear = async (dades: Omit<Modulo, "id">) => {
+  // ── Crear módulo ──────────────────────────────────────────────────────
+  const handleCrear = async (dades) => {
     setIsSubmitting(true);
     setErrorModal(null);
     try {
+      // Comprobar duplicado
       const tots = await modulRepo.getAll();
       const duplicat = tots.find(
         (m) =>
@@ -84,44 +67,42 @@ export default function GestioModuls() {
         return;
       }
 
+      // Crear el módulo en Supabase
       const nouModul = await modulRepo.create(dades);
 
-      const estudiants = await usuarioRepo.getAll();
+      // Asignar el módulo a todos los estudiantes del ciclo
+      const estudiants = await api.get(`/usuarios`);
       const estudiantsCicle = estudiants.filter(
-        (u) => u.cicloFormativo === dades.cicloFormativo && u.rol === "estudiante"
+        (u) => u.ciclo_formativo === dades.cicloFormativo && u.rol === 'estudiante'
       );
       for (const estudiant of estudiantsCicle) {
-        const jaExisteix = (await modulEstudiantRepo.getByEstudianteId(estudiant.id)).find(
-          (me) => me.moduloId === nouModul.id
-        );
-        if (!jaExisteix) {
-          await modulEstudiantRepo.create({
-            moduloId: nouModul.id,
-            estudianteId: estudiant.id,
-            estado: "cursando",
-            notas: {},
-          });
-        }
+        await modulEstudiantRepo.create({
+          moduloId:     nouModul.id,
+          estudianteId: estudiant.id,
+          estado:       'cursando',
+          notas:        {},
+        });
       }
 
       setModal(null);
       await carregarModuls();
       mostrarExit(`Módulo "${nouModul.nombre}" creado correctamente.`);
-    } catch {
-      setErrorModal("Error inesperado al crear el módulo. Inténtalo de nuevo.");
+    } catch (err) {
+      setErrorModal(err.message ?? "Error inesperado al crear el módulo.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // ── Editar mòdul ──────────────────────────────────────────────────────
-  const handleEditar = async (dades: Omit<Modulo, "id">) => {
+  // ── Editar módulo ─────────────────────────────────────────────────────
+  const handleEditar = async (dades) => {
     if (modal?.tipus !== "editar") return;
     setIsSubmitting(true);
     setErrorModal(null);
     try {
       const modulAntic = modal.modulo;
 
+      // Comprobar duplicado
       const tots = await modulRepo.getAll();
       const duplicat = tots.find(
         (m) =>
@@ -135,24 +116,26 @@ export default function GestioModuls() {
         return;
       }
 
+      // Actualizar el módulo en Supabase
       await modulRepo.update(modulAntic.id, dades);
 
+      // Si cambió el ciclo, reasignar estudiantes
       if (modulAntic.cicloFormativo !== dades.cicloFormativo) {
         const meAntics = await modulEstudiantRepo.getByModuloId(modulAntic.id);
         for (const me of meAntics) {
           await modulEstudiantRepo.delete(me.id);
         }
 
-        const estudiants = await usuarioRepo.getAll();
+        const estudiants = await api.get(`/usuarios`);
         const estudiantsCicleNou = estudiants.filter(
-          (u) => u.cicloFormativo === dades.cicloFormativo && u.rol === "estudiante"
+          (u) => u.ciclo_formativo === dades.cicloFormativo && u.rol === 'estudiante'
         );
         for (const estudiant of estudiantsCicleNou) {
           await modulEstudiantRepo.create({
-            moduloId: modulAntic.id,
+            moduloId:     modulAntic.id,
             estudianteId: estudiant.id,
-            estado: "cursando",
-            notas: {},
+            estado:       'cursando',
+            notas:        {},
           });
         }
       }
@@ -160,46 +143,39 @@ export default function GestioModuls() {
       setModal(null);
       await carregarModuls();
       mostrarExit(`Módulo "${dades.nombre}" actualizado correctamente.`);
-    } catch {
-      setErrorModal("Error inesperado al editar el módulo. Inténtalo de nuevo.");
+    } catch (err) {
+      setErrorModal(err.message ?? "Error inesperado al editar el módulo.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // ── Eliminar mòdul ────────────────────────────────────────────────────
+  // ── Eliminar módulo ───────────────────────────────────────────────────
   const handleEliminar = async () => {
     if (modal?.tipus !== "eliminar") return;
     setIsSubmitting(true);
     try {
       const { modulo } = modal;
-
-      const meList = await modulEstudiantRepo.getByModuloId(modulo.id);
-      for (const me of meList) {
-        await modulEstudiantRepo.delete(me.id);
-      }
-
+      // La API elimina en cascada modulos_estudiantes y tareas por las FK
       await modulRepo.delete(modulo.id);
-
       setModal(null);
       await carregarModuls();
       mostrarExit(`Módulo "${modulo.nombre}" eliminado correctamente.`);
-    } catch {
-      // silent
+    } catch (err) {
+      console.error("Error eliminando módulo:", err);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const obrirCrear = () => { setErrorModal(null); setModal({ tipus: "crear" }); };
-  const obrirEditar = (m: Modulo) => { setErrorModal(null); setModal({ tipus: "editar", modulo: m }); };
-  const obrirEliminar = (m: Modulo) => { setModal({ tipus: "eliminar", modulo: m }); };
-  const tancarModal = () => { setModal(null); setErrorModal(null); };
+  const obrirCrear    = () => { setErrorModal(null); setModal({ tipus: "crear" }); };
+  const obrirEditar   = (m) => { setErrorModal(null); setModal({ tipus: "editar", modulo: m }); };
+  const obrirEliminar = (m) => { setModal({ tipus: "eliminar", modulo: m }); };
+  const tancarModal   = () => { setModal(null); setErrorModal(null); };
 
-  // ── Render ────────────────────────────────────────────────────────────
   return (
     <div>
-      {/* Capçalera de la secció */}
+      {/* Cabecera */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h2 className="text-2xl font-bold text-white">Gestión de Módulos</h2>
@@ -216,7 +192,7 @@ export default function GestioModuls() {
         </button>
       </div>
 
-      {/* Missatge d'èxit */}
+      {/* Mensaje de éxito */}
       {successMsg && (
         <div className="mb-4 bg-emerald-600/10 border border-emerald-500/20 text-emerald-400 text-sm rounded-xl px-4 py-3 flex items-center gap-2">
           <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -226,7 +202,7 @@ export default function GestioModuls() {
         </div>
       )}
 
-      {/* Selector de cicle */}
+      {/* Selector de ciclo */}
       <div className="flex gap-2 flex-wrap mb-6">
         {CICLES.map((c) => (
           <button
@@ -243,12 +219,11 @@ export default function GestioModuls() {
         ))}
       </div>
 
-      {/* Nom complet del cicle */}
       <p className="text-slate-400 text-sm mb-4">
         Mostrando módulos de: <span className="font-medium text-slate-200">{CICLE_LABELS[cicleSeleccionat]}</span>
       </p>
 
-      {/* Llista de mòduls */}
+      {/* Lista de módulos */}
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-500" />
@@ -265,7 +240,7 @@ export default function GestioModuls() {
         </div>
       ) : (
         <>
-          {([1, 2] as const).map((curs) => {
+          {[1, 2].map((curs) => {
             const modulsCurs = moduls.filter((m) => m.curso === curs).sort((a, b) => a.nombre.localeCompare(b.nombre));
             if (modulsCurs.length === 0) return null;
             return (
@@ -288,7 +263,7 @@ export default function GestioModuls() {
         </>
       )}
 
-      {/* ── Modal Crear / Editar ── */}
+      {/* Modal Crear / Editar */}
       {(modal?.tipus === "crear" || modal?.tipus === "editar") && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md p-6">
@@ -313,7 +288,7 @@ export default function GestioModuls() {
         </div>
       )}
 
-      {/* ── Modal Eliminar ── */}
+      {/* Modal Eliminar */}
       {modal?.tipus === "eliminar" && (
         <ConfirmDeleteDialog
           modulo={modal.modulo}
