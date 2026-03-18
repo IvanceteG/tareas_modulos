@@ -52,7 +52,7 @@ export default function LoginPage() {
           <div className="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-900/50">
             <BookOpen size={20} className="text-white" />
           </div>
-          <span className="text-white font-bold text-xl tracking-tight">Tareas Módulos</span>
+          <span className="text-white font-bold text-xl tracking-tight">AulaDigital</span>
         </div>
 
         {/* Texto central con descripción de la app */}

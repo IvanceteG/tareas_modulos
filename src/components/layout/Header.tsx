@@ -52,7 +52,7 @@ export function Header() {
           </div>
           {/* hidden sm:block oculta el texto en móvil para ahorrar espacio */}
           <span className="text-white font-semibold text-[15px] tracking-tight hidden sm:block">
-            Tareas Módulos
+            AulaDigital
           </span>
         </Link>
 

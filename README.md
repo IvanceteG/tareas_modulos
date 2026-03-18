@@ -10,11 +10,11 @@ Una aplicación web para que los estudiantes de ciclos formativos puedan organiz
 - [Tecnologías usadas](#tecnologías-usadas)
 - [Instalación rápida](#instalación-rápida)
 - [Cómo funciona por dentro](#cómo-funciona-por-dentro)
+- [Partes difíciles explicadas](#partes-difíciles-explicadas)
 - [Estructura de archivos](#estructura-de-archivos)
 - [Las 12 historias de usuario](#las-12-historias-de-usuario)
 - [Flujos principales de datos](#flujos-principales-de-datos)
 - [Bugs corregidos](#bugs-corregidos)
-- [Fase 2: el backend que viene](#fase-2-el-backend-que-viene)
 
 ---
 
@@ -22,207 +22,539 @@ Una aplicación web para que los estudiantes de ciclos formativos puedan organiz
 
 La app tiene dos roles con experiencias completamente distintas.
 
-**Estudiante:** Al registrarse elige su ciclo (DAW, DAM, ASIX o SMR) y automáticamente se le asignan todos los módulos de ese ciclo, cada uno con sus propias tareas de ejemplo ya cargadas. Desde su dashboard puede ver todos sus módulos, filtrarlos por curso o estado, entrar al detalle de cada módulo para ver las tareas, crear tareas nuevas, cambiar su estado (pendiente, en progreso, completada) y gestionar las notas de cada evaluación (T1, T2, T3, ordinaria, extraordinaria).
+**Estudiante:** Al registrarse elige su ciclo (DAW, DAM, ASIR o SMR) y automáticamente se le asignan todos los módulos de ese ciclo, cada uno con sus propias tareas de ejemplo ya cargadas. Desde su dashboard puede ver todos sus módulos, filtrarlos por curso o estado, entrar al detalle de cada módulo para ver las tareas, crear tareas nuevas, cambiar su estado (pendiente, en progreso, completada) y gestionar las notas de cada evaluación (T1, T2, T3, ordinaria, extraordinaria).
 
-**Administrador:** Accede a un panel con sidebar de navegación donde puede crear, editar y eliminar módulos por ciclo. Lo interesante es que cualquier cambio se propaga automáticamente: si crea un módulo nuevo para DAW, ese módulo aparece en el perfil de todos los estudiantes de DAW. Si lo borra, desaparece de todos.
+**Administrador:** Accede a un panel con sidebar de navegación donde puede crear, editar y eliminar módulos por ciclo. Cualquier cambio se propaga automáticamente: si crea un módulo nuevo para DAW, ese módulo aparece en el perfil de todos los estudiantes de DAW. Si lo borra, desaparece de todos.
 
 ---
 
 ## Tecnologías usadas
 
-- **React 19 + TypeScript** — componentes funcionales con hooks, tipado estricto sin `any`
+### Frontend
+- **React 19 + JavaScript** — componentes funcionales con hooks, `// @ts-nocheck` para desactivar TypeScript
 - **Vite 7** — bundler ultrarrápido, HMR instantáneo
 - **React Router DOM v7** — enrutamiento del lado del cliente
 - **Tailwind CSS v4** — utilidades CSS, diseño responsive
-- **shadcn/ui + Radix UI** — componentes accesibles como diálogos, selects y tooltips
+- **shadcn/ui + Radix UI** — componentes accesibles
 - **lucide-react** — iconos SVG en React
-- **LocalStorage** — persistencia en el navegador (Fase 1, sin servidor)
+
+### Backend
+- **Node.js + Express** — API REST con autenticación JWT
+- **Supabase (PostgreSQL)** — base de datos relacional en la nube
+- **bcryptjs** — hash de contraseñas
+- **jsonwebtoken** — tokens JWT
 
 ---
 
 ## Instalación rápida
 
+### 1. Configurar la API
+
 ```bash
-git clone <url-del-repositorio>
+cd api_tareas
+npm install
+cp .env.example .env
+# Rellenar SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY y JWT_SECRET en .env
+```
+
+Ejecutar `schema.sql` en **Supabase → SQL Editor**, luego:
+
+```bash
+npm run seed        # Inserta módulos, usuarios demo y tareas
+npm run seed:reset  # Borra todo y vuelve a insertar
+npm run dev         # API en http://localhost:3000
+```
+
+### 2. Arrancar el frontend
+
+```bash
 cd tareas_modulos
 npm install
-npm run dev
-# Abrir http://localhost:5173
+npm run dev         # Frontend en http://localhost:5173
 ```
 
-Comandos disponibles:
+### Credenciales de demo
 
-```bash
-npm run dev      # Servidor de desarrollo con HMR
-npm run build    # Build de producción
-npm run preview  # Previsualizar el build
-npm run lint     # Linter ESLint
-```
-
-Credenciales de demo:
-
-| Rol            | Email              | Contraseña |
-|----------------|--------------------|------------|
-| Administrador  | admin@admin.com    | admin123   |
-| Estudiante     | Regístrate en /register | La que quieras |
-
-Para borrar todos los datos y empezar desde cero, abre la consola del navegador y escribe:
-
-```javascript
-localStorage.clear(); location.reload();
-```
+| Rol           | Email           | Contraseña | Ciclo |
+|---------------|-----------------|------------|-------|
+| Administrador | admin@admin.com | admin123   | DAW   |
+| Estudiante    | maria@demo.com  | 123456     | DAW   |
+| Estudiante    | carlos@demo.com | 123456     | DAM   |
+| Estudiante    | ana@demo.com    | 123456     | ASIR  |
+| Estudiante    | pedro@demo.com  | 123456     | SMR   |
 
 ---
 
 ## Cómo funciona por dentro
 
+### El cliente API central (`src/data/apiClient.ts`)
+
+Todas las peticiones HTTP pasan por aquí. Lee el JWT del localStorage y lo añade automáticamente al header `Authorization` de cada petición. Los componentes nunca hacen `fetch` directamente — siempre usan `api.get()`, `api.post()`, etc.
+
 ### El patrón repositorio
 
-Toda la lógica de acceso a datos pasa por repositorios. En lugar de que los componentes lean y escriban en localStorage directamente, lo hacen a través de clases que implementan una interfaz común:
+Los componentes no hablan con la API directamente. Lo hacen a través de repositorios que encapsulan las llamadas y traducen el formato `snake_case` de Supabase al `camelCase` del frontend:
 
-```typescript
-interface DataRepository<T> {
-  getAll(): Promise<T[]>
-  getById(id: string): Promise<T | undefined>
-  create(item: Omit<T, 'id'>): Promise<T>
-  update(id: string, item: Partial<T>): Promise<T | undefined>
-  delete(id: string): Promise<boolean>
+```
+Componente React
+      ↓ llama a
+ApiTareaRepository.getByModuloId()
+      ↓ hace fetch a
+GET /api/tareas/modulo/:id
+      ↓ consulta
+Supabase (PostgreSQL)
+```
+
+### La autenticación JWT
+
+Al hacer login, la API devuelve un token JWT. El frontend lo guarda en `localStorage('token')` y el `apiClient` lo incluye en todas las peticiones siguientes. Si el token falta o es inválido, la API responde con 401 y el usuario tiene que volver a hacer login.
+
+---
+
+## Partes difíciles explicadas
+
+### 1. Autenticación con JWT (`src/contexts/AuthProvider.tsx`)
+
+El `AuthProvider` envuelve toda la app y gestiona quién está logueado. La parte más importante es el `useEffect` que recupera la sesión al arrancar la app sin necesitar hacer login de nuevo:
+
+```javascript
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
+
+  // Se ejecuta UNA SOLA VEZ al montar el componente (array [] vacío)
+  // Recupera la sesión guardada para que al recargar no pierdas el login
+  useEffect(() => {
+    const stored = localStorage.getItem("sessionUser");
+    if (stored) {
+      setUser(JSON.parse(stored)); // Restaura el usuario sin hacer login de nuevo
+    }
+  }, []); // [] = solo al montar, nunca más
+
+  const login = async (email, password) => {
+    setError(null);
+    setIsLoading(true);
+    try {
+      const data = await api.post('/auth/login', { email, password });
+
+      // Guarda el JWT para que apiClient lo use en todas las peticiones siguientes
+      localStorage.setItem('token', data.token);
+
+      // Adapta el formato de la API al formato del contexto
+      const userMapeado = {
+        id:    data.usuario.id,
+        name:  data.usuario.nombre,
+        email: data.usuario.email,
+        // La API dice "administrador", el contexto dice "admin"
+        role:  data.usuario.rol === 'administrador' ? 'admin' : 'estudiante',
+      };
+
+      localStorage.setItem('sessionUser', JSON.stringify(userMapeado));
+      setUser(userMapeado);
+    } catch (err) {
+      setError(err.message ?? 'Error al iniciar sesión');
+    } finally {
+      setIsLoading(false); // Siempre se ejecuta, haya error o no
+    }
+  };
+
+  const logout = () => {
+    localStorage.removeItem('token');       // Sin esto, las peticiones seguirían con el token viejo
+    localStorage.removeItem('sessionUser');
+    setUser(null); // React detecta el cambio y actualiza toda la UI
+  };
+
+  // !!user convierte el objeto (o null) a booleano: !!{id:"123"} → true, !!null → false
+  return (
+    <AuthContext.Provider value={{ user, login, logout, isAuthenticated: !!user, isLoading, error }}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 ```
 
-Actualmente existen cuatro implementaciones: `LocalStorageUsuarioRepository`, `LocalStorageModuloRepository`, `LocalStorageModuloEstudianteRepository` y `LocalStorageTareaRepository`. Todas ellas están instanciadas **fuera del cuerpo del componente**, como singletons a nivel de módulo. Esto evita que React las recree en cada render, lo que podría causar bugs sutiles con `useCallback` y `useMemo`.
+### 2. Rutas protegidas (`src/components/auth/ProtectedRoute.tsx`)
 
-```typescript
-// ✅ Correcto: singleton a nivel de módulo
-const tareaRepo = new LocalStorageTareaRepository();
+Evita que un estudiante entre al panel de admin (y viceversa) redirigiendo según el rol:
 
-export default function TascaList() {
-  // tareaRepo siempre es el mismo objeto
+```javascript
+export default function ProtectedRoute({ children, role }) {
+  const { isAuthenticated, user, isLoading } = useAuth();
+
+  if (isLoading) return null; // Mientras carga, no redirigir todavía
+
+  // Si no hay sesión activa, mandar al login
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+
+  // Si el rol no coincide, mandar a su propio dashboard
+  if (role && user?.role !== role) {
+    return <Navigate to={user?.role === 'admin' ? '/admin' : '/estudiante'} replace />;
+  }
+
+  return children; // Todo correcto: renderizar la página protegida
 }
 ```
 
-La ventaja de este patrón es la **migración a backend**. En la Fase 2, bastará con crear `ApiUsuarioRepository`, `ApiModuloRepository`, etc., y sustituir las instancias. Ningún componente tendrá que cambiar.
+En `App.tsx` se usa así — el componente solo se renderiza si el rol es correcto:
 
-### El contexto de autenticación
-
-`AuthProvider` envuelve toda la app y hace cuatro cosas al arrancar (`useEffect` en el mount):
-
-1. Recupera la sesión guardada en `sessionUser` del localStorage.
-2. Si hay sesión de estudiante, llama a `inicializarModulosEstudiante` para asegurarse de que tiene todos los módulos de su ciclo (por si se añadieron módulos nuevos mientras no estaba conectado).
-3. Llama a `inicializarTareasMock` para inyectar las tareas de ejemplo que falten.
-4. Crea el admin por defecto (`admin@admin.com`) si no existe todavía.
-5. Inicializa los 18 módulos del catálogo si localStorage está vacío.
-
-El hook `useAuth()` expone `user`, `login`, `logout`, `isAuthenticated`, `isLoading` y `error`. Cualquier componente que lo use fuera de `<AuthProvider>` recibe un error claro en lugar de un fallo silencioso.
-
-### Cómo se inyectan las tareas de ejemplo
-
-`inicializarTareasMock` en `mockData.ts` contiene ~126 tareas predefinidas para los 18 módulos (7 por módulo de DAW, 5 por módulo de DAM, 5 de ASIX, 6 de SMR). Cada tarea tiene `moduloId: 'mod-1'`, `'mod-2'`, etc., que coinciden exactamente con los IDs de los módulos creados en `AuthProvider`.
-
-Al inyectar, la función reemplaza el `estudianteId` y genera un ID único por tarea combinando el ID de la tarea con el ID del estudiante:
-
-```typescript
-const nuevasTareas = mockTareas
-  .map(t => ({ ...t, id: `${t.id}-${estudianteId}`, estudianteId }))
-  .filter(t => !idsExistentes.has(t.id)); // evita duplicados tarea a tarea
+```jsx
+<Route
+  path="/admin"
+  element={
+    <ProtectedRoute role="admin">
+      <AdminDashboard />
+    </ProtectedRoute>
+  }
+/>
 ```
 
-Antes la función usaba una comprobación global ("si ya tiene alguna tarea, no añadas más"), lo que impedía que usuarios antiguos recibieran nuevas tareas de ejemplo. El fix actual comprueba tarea a tarea por ID único, así que si en el futuro se añaden más tareas al mock, los usuarios existentes las recibirán automáticamente al siguiente login.
+### 3. Optimistic update en el estado de la tarea (`src/components/common/tasca/TascaCard.tsx`)
 
-### Filtrado y ordenación con useMemo
+Cuando el usuario cambia el estado de una tarea, la UI se actualiza **de inmediato** sin esperar a que la API confirme. Si la API falla, se revierte. Esto hace la experiencia instantánea:
 
-`TascaList` y `ModulsEstudiant` usan `useMemo` para recalcular la lista filtrada y ordenada solo cuando cambian los datos o los filtros, evitando trabajo innecesario en cada render:
+```javascript
+const handleCanviEstat = async (nouEstat) => {
+  const estatAnterior = estatLocal; // Guardar el estado actual por si hay que revertir
 
-```typescript
-const tareasFiltradas = useMemo(() => {
-  let result = [...tareas];
-  if (filtroEstado !== 'todos') result = result.filter(t => t.estado === filtroEstado);
-  if (fechaInicio) result = result.filter(t => new Date(t.fechaCreacion) >= new Date(fechaInicio));
-  result.sort((a, b) => { /* ... */ });
+  setEstatLocal(nouEstat); // 1. Actualiza la UI inmediatamente (optimistic update)
+  setIsGuardant(true);
+
+  try {
+    await onCanviEstat(tarea.id, nouEstat); // 2. Llama a la API en segundo plano
+    // Si llega aquí, todo fue bien — la UI ya estaba actualizada
+  } catch {
+    setEstatLocal(estatAnterior); // 3. Si falla, revertir al estado anterior
+    setErrorEstat("No se pudo guardar el cambio");
+  } finally {
+    setIsGuardant(false);
+  }
+};
+```
+
+Sin optimistic update, el usuario vería la UI sin cambiar durante 200-500ms mientras espera la API. Con este patrón el cambio es visual e instantáneo.
+
+### 4. Filtrado y ordenación con `useMemo` (`src/components/common/tasca/TascaList.tsx`)
+
+`useMemo` guarda el resultado de una operación y solo lo recalcula cuando cambian sus dependencias. Sin él, el filtrado se ejecutaría en cada render aunque no hayan cambiado ni las tareas ni los filtros:
+
+```javascript
+const tareasFiltrades = useMemo(() => {
+  let result = [...tareas]; // Copia para no mutar el array original
+
+  // Filtros combinados (AND lógico): se aplican todos a la vez
+  if (filtreEstat !== "tots")
+    result = result.filter((t) => t.estado === filtreEstat);
+
+  if (dataInici)
+    result = result.filter((t) => new Date(t.fechaCreacion) >= new Date(dataInici));
+
+  if (dataFi)
+    result = result.filter((t) => new Date(t.fechaCreacion) <= new Date(dataFi + "T23:59:59"));
+
+  // Ordenación según el criterio seleccionado
+  const estatOrdre = { pendiente: 0, "en-progreso": 1, completada: 2 };
+
+  result.sort((a, b) => {
+    let comp = 0;
+    switch (ordenacio) {
+      case "fechaCreacion":
+        comp = new Date(a.fechaCreacion).getTime() - new Date(b.fechaCreacion).getTime();
+        break;
+      case "fechaVencimiento":
+        // Tareas sin fecha van al final (año 9999)
+        comp = new Date(a.fechaVencimiento || "9999").getTime()
+             - new Date(b.fechaVencimiento || "9999").getTime();
+        break;
+      case "estado":
+        comp = estatOrdre[a.estado] - estatOrdre[b.estado];
+        break;
+      case "titulo":
+        comp = a.titulo.localeCompare(b.titulo); // localeCompare respeta tildes y ñ
+        break;
+      case "nota":
+        comp = (a.nota ?? -1) - (b.nota ?? -1); // Sin nota va al principio
+        break;
+    }
+    // direccio "asc" o "desc" — multiplicar por -1 invierte el orden
+    return direccio === "asc" ? comp : -comp;
+  });
+
   return result;
-}, [tareas, filtroEstado, fechaInicio, ordenacion, direccion]);
+
+// Solo recalcula si cambia alguna de estas variables
+}, [tareas, filtreEstat, dataInici, dataFi, ordenacio, direccio]);
 ```
 
-### Sincronización admin → estudiantes
+### 5. `useCallback` para evitar bucles infinitos (`src/components/common/tasca/TascaList.tsx`)
 
-Cuando el admin crea un módulo nuevo, `GestioModuls` ejecuta este flujo:
+`useCallback` memoriza una función para que su referencia no cambie entre renders. Sin él, `carregarTareas` sería una función nueva en cada render, lo que haría que el `useEffect` se ejecutara infinitamente:
 
-1. Comprueba que no existe un módulo con el mismo nombre + ciclo + curso (previene duplicados).
-2. Crea el `Modulo` en el repositorio.
-3. Obtiene todos los usuarios, filtra los que son estudiantes del ciclo afectado.
-4. Para cada uno crea un `ModuloEstudiante` con estado `cursando` y notas vacías.
+```javascript
+// Sin useCallback: carregarTareas es nueva en cada render → useEffect se dispara infinitamente
+// Con useCallback: carregarTareas solo cambia si cambian moduloId o estudianteId
+const carregarTareas = useCallback(async () => {
+  setIsLoading(true);
+  setError(null);
+  try {
+    const data         = await tareaRepo.getByModuloId(moduloId);
+    const delEstudiant = data.filter((t) => t.estudianteId === estudianteId);
+    setTareas(delEstudiant);
+  } catch (err) {
+    setError("No s'han pogut carregar les tasques.");
+  } finally {
+    setIsLoading(false);
+  }
+}, [moduloId, estudianteId]); // Solo cambia si cambia el módulo o el estudiante
 
-Al eliminar, el flujo es el inverso: primero borra todos los `ModuloEstudiante` asociados al módulo (usando `getByModuloId`), luego borra el `Modulo` del catálogo.
+useEffect(() => {
+  carregarTareas();
+}, [carregarTareas]); // Estable: solo se re-ejecuta cuando carregarTareas cambia
+```
 
-### Estructura del localStorage
+### 6. Verificación de acceso al detalle de módulo (`src/pages/ModulDetallPage.tsx`)
 
-Los datos se guardan en cuatro claves:
+Al entrar al detalle de un módulo, hay que verificar que pertenece al estudiante logueado. Sin esto, cualquier estudiante podría ver los módulos de otro cambiando la URL manualmente:
 
-- `usuarios` — array de todos los usuarios (estudiantes y admin)
-- `modulos` — catálogo global de módulos, gestionado por el admin
-- `modulosEstudiantes` — la relación entre un estudiante y un módulo concreto, con sus notas y estado
-- `tareas` — todas las tareas de todos los estudiantes, filtradas por `moduloId` y `estudianteId`
-- `sessionUser` — el usuario con sesión activa, se borra al hacer logout
+```javascript
+const carregarModul = async () => {
+  setIsLoading(true);
+  try {
+    const me = await moduloEstudianteRepo.getById(moduloEstudianteId);
+
+    if (!me) { setError("No se encontró el módulo."); return; }
+
+    // Verificación de seguridad: el módulo debe pertenecer al usuario logueado
+    if (me.estudianteId !== user.id) {
+      setError("No tienes acceso a este módulo.");
+      return; // Para aquí, no carga los datos
+    }
+
+    const m = await moduloRepo.getById(me.moduloId);
+    if (!m) { setError("No se encontró la información del módulo."); return; }
+
+    setModuloEstudiante(me);
+    setModulo(m);
+  } catch (err) {
+    setError("Error al cargar el módulo. Inténtalo de nuevo.");
+  } finally {
+    setIsLoading(false); // Siempre desactiva el loading, haya error o no
+  }
+};
+```
+
+### 7. Sincronización admin → estudiantes (`src/components/admin/GestioModuls.tsx`)
+
+Cuando el admin crea un módulo, hay que asignárselo a todos los estudiantes del ciclo. Requiere varias llamadas a la API en secuencia:
+
+```javascript
+const handleCrear = async (dades) => {
+  try {
+    // 1. Comprobar duplicados (mismo nombre + ciclo + curso)
+    const tots = await modulRepo.getAll();
+    const duplicat = tots.find(
+      (m) =>
+        m.nombre.toLowerCase() === dades.nombre.toLowerCase() &&
+        m.cicloFormativo === dades.cicloFormativo &&
+        m.curso === dades.curso
+    );
+    if (duplicat) {
+      setErrorModal("Ya existe un módulo con ese nombre en el mismo ciclo y curso.");
+      return;
+    }
+
+    // 2. Crear el módulo en Supabase
+    const nouModul = await modulRepo.create(dades);
+
+    // 3. Obtener todos los usuarios y filtrar estudiantes del ciclo afectado
+    const estudiants = await api.get('/usuarios');
+    const estudiantsCicle = estudiants.filter(
+      (u) => u.ciclo_formativo === dades.cicloFormativo && u.rol === 'estudiante'
+    );
+
+    // 4. Asignar el módulo a cada estudiante del ciclo
+    for (const estudiant of estudiantsCicle) {
+      await modulEstudiantRepo.create({
+        moduloId:     nouModul.id,
+        estudianteId: estudiant.id,
+        estado:       'cursando',
+        notas:        {},
+      });
+    }
+
+    await carregarModuls();
+    mostrarExit(`Módulo "${nouModul.nombre}" creado correctamente.`);
+  } catch (err) {
+    setErrorModal(err.message ?? "Error inesperado al crear el módulo.");
+  }
+};
+```
+
+### 8. Middleware JWT en la API (`api_tareas/src/middleware/auth.js`)
+
+Cada petición protegida pasa por este middleware antes de llegar al controlador. Verifica el token y guarda los datos del usuario en `req.usuario`:
+
+```javascript
+function authMiddleware(req, res, next) {
+  const header = req.headers.authorization;
+
+  // El header debe tener el formato: "Bearer eyJhbGci..."
+  if (!header || !header.startsWith('Bearer ')) {
+    return res.status(401).json({ ok: false, error: 'Token no proporcionado' });
+  }
+
+  const token = header.split(' ')[1]; // Extraer solo el token sin "Bearer "
+
+  try {
+    // Verifica la firma del token con la clave secreta del .env
+    // Si fue manipulado o expiró, lanza un error automáticamente
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    req.usuario = payload; // Guarda los datos para usarlos en el controlador
+    next(); // Continuar al controlador
+  } catch {
+    res.status(401).json({ ok: false, error: 'Token inválido o expirado' });
+  }
+}
+
+// Se encadena después de authMiddleware para rutas solo de administrador
+function adminOnly(req, res, next) {
+  if (req.usuario?.rol !== 'administrador') {
+    return res.status(403).json({ ok: false, error: 'Acceso restringido a administradores' });
+  }
+  next();
+}
+```
+
+### 9. Inicialización de tareas al registrarse (`api_tareas/src/services/auth.service.js`)
+
+Al registrarse un estudiante, la API cruza los módulos reales de Supabase con el array de tareas de ejemplo usando el nombre del módulo como clave:
+
+```javascript
+async function inicializarTareasMock(estudianteId, cicloFormativo) {
+  // Obtener los módulos del ciclo con su ID real de Supabase
+  const { data: modulos } = await supabase
+    .from('modulos')
+    .select('id, nombre')
+    .eq('ciclo_formativo', cicloFormativo);
+
+  if (!modulos || modulos.length === 0) return;
+
+  // Crear un Map para buscar el ID por nombre en O(1) en vez de O(n)
+  // { "Programación" → "uuid-123", "Bases de Datos" → "uuid-456" }
+  const modulosPorNombre = new Map(modulos.map((m) => [m.nombre, m.id]));
+
+  // Filtrar del array TAREAS_MOCK solo las del ciclo del estudiante
+  const tareasDeCiclo = TAREAS_MOCK.filter((t) => t.ciclo === cicloFormativo);
+
+  const registros = [];
+  for (const tarea of tareasDeCiclo) {
+    const moduloId = modulosPorNombre.get(tarea.modulo); // Buscar el ID por nombre
+    if (!moduloId) continue; // Si no encuentra el módulo, saltar esta tarea
+
+    registros.push({
+      modulo_id:         moduloId,
+      estudiante_id:     estudianteId,
+      titulo:            tarea.titulo,
+      descripcion:       tarea.descripcion,
+      fecha_vencimiento: tarea.fecha_vencimiento,
+      estado:            tarea.estado,
+      nota:              tarea.nota ?? null,
+    });
+  }
+
+  if (registros.length === 0) return;
+
+  // Insertar todas las tareas de golpe (una sola petición a Supabase)
+  await supabase.from('tareas').insert(registros);
+}
+```
+
+### 10. Cálculo de nota media (`src/pages/ModulDetallPage.tsx`)
+
+La nota media se calcula filtrando solo los campos que tienen valor, ignorando los que están vacíos:
+
+```javascript
+const calcularNotaMedia = (notas) => {
+  // Array con todas las notas posibles, filtrando las que son undefined
+  const valors = [
+    notas.trimestre1,
+    notas.trimestre2,
+    notas.trimestre3,
+    notas.ordinaria,
+    notas.extraordinaria,
+  ].filter((n) => n !== undefined);
+
+  if (valors.length === 0) return null; // Sin ninguna nota, no mostrar nada
+
+  // reduce suma todos los valores: (0 + 7.5 + 8 + 9) / 3 = 8.16...
+  // toFixed(1) redondea a 1 decimal: "8.2"
+  return (valors.reduce((a, b) => a + b, 0) / valors.length).toFixed(1);
+};
+```
 
 ---
 
 ## Estructura de archivos
 
 ```
-src/
-├── App.tsx                    → Configuración de rutas con React Router
-├── main.tsx                   → Punto de entrada
-│
-├── types/
-│   ├── index.ts               → Interfaces: Usuario, Modulo, ModuloEstudiante, Tarea, CicloFormativo
-│   ├── repositories.ts        → Interfaces del patrón repositorio
-│   └── orm.ts                 → Clase ModulsORM con el currículo oficial de cada ciclo
-│
-├── contexts/
-│   ├── AuthContext.tsx        → Definición del contexto y hook useAuth()
-│   └── AuthProvider.tsx       → Lógica de login, logout, sesión e inicialización de datos
-│
-├── data/
-│   ├── mockData.ts            → ~126 tareas de ejemplo + funciones inicializarModulosEstudiante e inicializarTareasMock
-│   └── repositories/
-│       ├── LocalStorageHelper.ts              → getFromLocalStorage, setToLocalStorage, generateId
-│       ├── LocalStorageUsuarioRepository.ts   → CRUD de usuarios + getByEmail
-│       ├── LocalStorageModuloRepository.ts    → CRUD del catálogo de módulos
-│       ├── LocalStorageModuloEstudianteRepository.ts → CRUD + getByEstudianteId + getByModuloId
-│       └── LocalStorageTareaRepository.ts     → CRUD + getByModuloId + getByEstudianteId
-│
-├── components/
-│   ├── layout/
-│   │   └── Header.tsx         → Cabecera sticky con menú desplegable de usuario
-│   ├── auth/
-│   │   └── ProtectedRoute.tsx → Guard de rutas por rol (redirige si no autenticado o rol incorrecto)
-│   ├── admin/
-│   │   ├── GestioModuls.tsx   → CRUD de módulos con sincronización a estudiantes
-│   │   ├── ModulForm.tsx      → Formulario crear/editar módulo (reutilizable)
-│   │   ├── ModulAdminCard.tsx → Tarjeta de módulo con botones de acción
-│   │   └── ConfirmDeleteDialog.tsx → Diálogo de confirmación de borrado
-│   └── common/
-│       ├── modulos/
-│       │   ├── ModulsEstudiant.tsx    → Lista de módulos del estudiante con filtros
-│       │   ├── ModulEstudiantCard.tsx → Tarjeta clicable con nota media y estado
-│       │   ├── FiltreModuls.tsx       → Controles de filtro y ordenación de módulos
-│       │   ├── GestioNotesModul.tsx   → Inputs de nota por evaluación + estado
-│       │   └── ModulList.tsx          → Lista pública de módulos (sin login)
-│       └── tasca/
-│           ├── TascaList.tsx          → Lista de tareas con filtros, CRUD completo
-│           ├── TascaCard.tsx          → Tarjeta de tarea con estado, nota y acciones
-│           ├── TascaForm.tsx          → Modal de creación/edición de tarea
-│           ├── EstatSelector.tsx      → Selector de estado con optimistic update
-│           ├── FiltreTasques.tsx      → Filtros de estado, fechas y ordenación
-│           └── NotaTasca.tsx          → Input de nota inline en la tarjeta
-│
-└── pages/
-    ├── HomePage.tsx           → Página pública con selector de ciclos
-    ├── LoginPage.tsx          → Login con diseño split-screen
-    ├── RegisterPage.tsx       → Registro con selector visual de ciclo
-    ├── EstudianteDashboard.tsx → Dashboard del estudiante
-    ├── ModulDetallPage.tsx    → Detalle de un módulo: notas + lista de tareas
-    └── AdminDashboard.tsx     → Panel de admin con sidebar
+tareas_modulos/          ← Frontend React
+└── src/
+    ├── App.tsx                    → Configuración de rutas con React Router
+    ├── main.tsx                   → Punto de entrada
+    ├── types/
+    │   └── index.ts               → Interfaces: Usuario, Modulo, ModuloEstudiante, Tarea
+    ├── contexts/
+    │   ├── AuthContext.tsx        → Definición del contexto y hook useAuth()
+    │   └── AuthProvider.tsx       → Login, logout y restauración de sesión via API
+    ├── data/
+    │   ├── apiClient.ts           → Cliente HTTP central con JWT automático
+    │   └── repositories/
+    │       ├── ApiModuloRepository.ts
+    │       ├── ApiModuloEstudianteRepository.ts
+    │       └── ApiTareaRepository.ts
+    ├── components/
+    │   ├── layout/Header.tsx
+    │   ├── auth/ProtectedRoute.tsx
+    │   ├── admin/
+    │   │   ├── GestioModuls.tsx          → CRUD de módulos con sincronización
+    │   │   ├── ModulForm.tsx             → Formulario crear/editar módulo
+    │   │   ├── ModulAdminCard.tsx        → Tarjeta con botones de acción
+    │   │   └── ConfirmDeleteDialog.tsx   → Diálogo de confirmación
+    │   └── common/
+    │       ├── modulos/
+    │       │   ├── ModulsEstudiant.tsx    → Lista de módulos con filtros
+    │       │   ├── ModulEstudiantCard.tsx → Tarjeta con nota media y estado
+    │       │   ├── FiltreModuls.tsx       → Controles de filtro y ordenación
+    │       │   ├── GestioNotesModul.tsx   → Inputs de nota + selector de estado
+    │       │   └── NotaAvaluacio.tsx      → Input de nota individual
+    │       └── tasca/
+    │           ├── TascaList.tsx          → Lista con filtros y CRUD completo
+    │           ├── TascaCard.tsx          → Tarjeta con optimistic update
+    │           ├── TascaForm.tsx          → Modal de creación/edición
+    │           ├── EstatSelector.tsx      → Selector de estado
+    │           ├── FiltreTasques.tsx      → Filtros de estado, fechas y ordenación
+    │           └── NotaTasca.tsx          → Input de nota inline
+    └── pages/
+        ├── HomePage.tsx
+        ├── LoginPage.tsx
+        ├── RegisterPage.tsx
+        ├── EstudianteDashboard.tsx
+        ├── ModulDetallPage.tsx
+        └── AdminDashboard.tsx
+
+api_tareas/              ← Backend Express
+└── src/
+    ├── index.js                   → Entrada, configuración de Express
+    ├── db/supabase.js             → Cliente Supabase
+    ├── middleware/
+    │   ├── auth.js                → Verificación JWT + guard adminOnly
+    │   └── errorHandler.js        → Manejador global de errores
+    ├── services/
+    │   ├── auth.service.js        → Register, login, inicialización de módulos y tareas
+    │   ├── modulos.service.js
+    │   ├── modulosEstudiantes.service.js
+    │   └── tareas.service.js
+    ├── controllers/
+    ├── routes/
+    └── seed/seed.js               → Poblar la BD con datos de demo
 ```
 
 ---
@@ -232,163 +564,114 @@ src/
 ### Historia 1 — Planificación de estructuras de datos ✅
 **Prioridad:** Crítica · **Estimación:** 4-5 h
 
-Antes de escribir ninguna funcionalidad, se definieron todas las interfaces TypeScript en `src/types/index.ts`. Nada usa `any`; cada campo tiene su tipo exacto. Las interfaces principales son:
-
-- `Usuario` con campos `id`, `nombre`, `email`, `password`, `cicloFormativo` y `rol` (`'estudiante' | 'administrador'`)
-- `Modulo` con `id`, `nombre`, `curso` (literal `1 | 2`) y `cicloFormativo`
-- `ModuloEstudiante` que une al estudiante con un módulo y lleva sus notas y estado
-- `Tarea` con título, descripción, fechas, estado (`'pendiente' | 'en-progreso' | 'completada'`) y nota opcional
-
-Las interfaces de repositorios en `repositories.ts` definen el contrato que deben cumplir todas las implementaciones. `LocalStorageHelper.ts` centraliza las tres operaciones básicas sobre localStorage: leer, escribir y generar IDs.
-
-Las ~126 tareas de ejemplo en `mockData.ts` cubren los 18 módulos con títulos y descripciones realistas de cada ciclo (ejercicios de Java para DAW/DAM, configuración de servidores para ASIX/SMR...).
+Se definieron las interfaces en `src/types/index.ts` y el schema SQL de Supabase con tipos ENUM para campos con valores fijos y `ON DELETE CASCADE` en las foreign keys para integridad referencial automática.
 
 ---
 
 ### Historia 2 — Configuración del entorno base ✅
 **Prioridad:** Crítica · **Estimación:** 5-6 h
 
-Se configuró React Router con todas las rutas de la aplicación. Las rutas públicas (`/`, `/login`, `/register`) están abiertas a cualquiera. Las rutas privadas están envueltas en `<ProtectedRoute role="...">`, que redirige a `/login` si no hay sesión o al inicio si el rol no coincide.
-
-El contexto de autenticación usa React Context + hooks. `useAuth()` lanza un error descriptivo si se usa fuera del provider, lo que facilita detectar errores durante el desarrollo. La sesión se persiste en `sessionUser` del localStorage para que sobreviva a los recargas de página.
-
-Las rutas configuradas son:
-- `/` → página pública con selector de ciclos
-- `/login` y `/register` → páginas de autenticación
-- `/estudiante/modulos` → lista de módulos del estudiante
-- `/estudiante/modulos/:id` → detalle de un módulo con tareas
-- `/admin` y `/admin/modulos` → panel de administrador
+Se configuró React Router con rutas públicas y privadas usando `<ProtectedRoute role="...">`. La API Express se configuró con CORS, morgan y el middleware JWT.
 
 ---
 
 ### Historia 3 — Visualización de módulos sin cuenta ✅
 **Prioridad:** Alta · **Estimación:** 3-4 h
 
-Cualquier visitante puede entrar a la página principal, seleccionar un ciclo formativo de los cuatro disponibles y ver los módulos que incluye. Esto usa la clase `ModulsORM` de `src/types/orm.ts`, que contiene el currículo oficial con los nombres completos en español, el grado (Superior/Medio) y otros metadatos, sin necesidad de tocar localStorage.
-
-La navegación usa `<Link to>` de React Router en lugar de `<a href>`, evitando así recargas completas de la página SPA.
+La página de inicio muestra información de la app. La navegación usa `<Link to>` de React Router para evitar recargas completas de la SPA.
 
 ---
 
 ### Historia 4 — Registro de estudiante ✅
 **Prioridad:** Alta · **Estimación:** 5-6 h
 
-El formulario de registro tiene cinco campos: nombre, email, contraseña, confirmar contraseña y ciclo formativo (selección visual con botones). Las validaciones comprueban que todos los campos estén rellenos, que el email tenga formato válido, que la contraseña tenga al menos 6 caracteres, que las dos contraseñas coincidan y que el email no esté ya registrado.
-
-Al registrarse con éxito ocurren tres cosas en orden:
-1. Se crea el usuario en `localStorage['usuarios']`
-2. Se obtienen los módulos del ciclo elegido y se crea un `ModuloEstudiante` para cada uno (estado: `cursando`, notas vacías)
-3. Se llama a `inicializarTareasMock(nuevoUsuario.id)` que inyecta las tareas de ejemplo del ciclo
+El formulario valida todos los campos y llama a `POST /api/auth/register`. La API crea el usuario con contraseña hasheada, asigna los módulos del ciclo y carga las tareas de ejemplo. El frontend recibe el token y redirige al login.
 
 ---
 
 ### Historia 5 — Autenticación ✅
 **Prioridad:** Alta · **Estimación:** 4-5 h
 
-El login busca al usuario por email, compara la contraseña y crea la sesión. Al hacer login como estudiante también se ejecutan `inicializarModulosEstudiante` e `inicializarTareasMock` por si el usuario existía antes de que se añadieran los módulos mock o tiene módulos del ciclo que le faltan. El logout simplemente borra `sessionUser` y pone `user` a `null`, lo que React detecta y actualiza la UI automáticamente.
-
-Si el usuario ya tiene sesión activa al entrar a `/login`, un `useEffect` lo redirige directamente a su dashboard sin que vea el formulario.
+El login llama a `POST /api/auth/login`. La API verifica la contraseña con bcrypt y devuelve un JWT. El frontend guarda el token y lo incluye en todas las peticiones siguientes. Al recargar, `AuthProvider` restaura la sesión sin necesitar login de nuevo.
 
 ---
 
 ### Historia 6 — Mis módulos ✅
 **Prioridad:** Alta · **Estimación:** 4-5 h
 
-`ModulsEstudiant` carga los `ModuloEstudiante` del estudiante, los cruza con el catálogo de `Modulo` y renderiza una grid de tarjetas. Cada tarjeta muestra el curso, el nombre, el ciclo, el estado en un badge con color y la nota media calculada en tiempo real.
-
-Los filtros disponibles son: curso (todos/1º/2º), estado (todos/cursando/aprobado/pendiente/no cursa) y ordenación por nombre, curso, estado o nota media. Los filtros se combinan en tiempo real sin afectar los datos originales.
+`ModulsEstudiant` carga los módulos con `GET /api/modulos-estudiantes/estudiante/:id` y los cruza con el catálogo. Cada tarjeta muestra nombre, ciclo, estado y nota media. Los filtros usan `useMemo`.
 
 ---
 
 ### Historia 7 — Gestión de tareas ✅
 **Prioridad:** Alta · **Estimación:** 7-9 h
 
-`TascaList` es el componente más complejo. Gestiona la carga de tareas con `useCallback` para evitar re-suscripciones al efecto, el filtrado con `useMemo` para no recalcular en cada render, y el modal de crear/editar tarea. Cada tarjeta muestra un borde de color según el estado, y si la tarea tiene fecha de vencimiento pasada y no está completada, aparece en rojo.
-
-El formulario `TascaForm` detecta si está en modo creación o edición según si recibe `tareaInicial`. Los campos opcionales (descripción, fecha de vencimiento, nota) se pueden dejar vacíos sin problema.
+`TascaList` carga tareas con `useCallback`, filtra con `useMemo` y gestiona el modal de crear/editar. Las tareas con fecha vencida y no completadas se marcan en rojo. Todas las operaciones CRUD llaman a la API.
 
 ---
 
 ### Historia 8 — Estados de tareas ✅
 **Prioridad:** Medio-Alta · **Estimación:** 3-4 h
 
-`EstatSelector` implementa optimistic update: actualiza el estado visualmente de inmediato (sin esperar a que el repositorio confirme) y solo revierte si hay un error. Esto hace la interacción instantánea. La configuración de cada estado (`ESTATS_TASCA`) centraliza la etiqueta, el icono, los colores del badge y el color del borde de la tarjeta.
+`EstatSelector` implementa optimistic update: actualiza la UI de inmediato y revierte si la API falla. `ESTATS_TASCA` centraliza etiquetas, iconos y colores de cada estado.
 
 ---
 
 ### Historia 9 — Notas de módulos ✅
 **Prioridad:** Alta · **Estimación:** 5-6 h
 
-`GestioNotesModul` muestra cinco inputs numéricos (T1, T2, T3, Ordinaria, Extraordinaria) y un selector de estado del módulo. Las notas son opcionales (se pueden dejar vacías). Al guardar, actualiza el `ModuloEstudiante` en el repositorio y propaga el objeto actualizado al componente padre mediante el callback `onGuardat`, de forma que la cabecera de la página refleja los cambios sin necesidad de recargar.
+`GestioNotesModul` tiene cinco inputs de nota y un selector de estado. Al guardar llama a `PUT /api/modulos-estudiantes/:id` y propaga el resultado al padre via callback `onGuardat`.
 
 ---
 
 ### Historia 10 — Notas de tareas ✅
 **Prioridad:** Media · **Estimación:** 3-4 h
 
-`NotaTasca` es un componente inline en cada tarjeta. Muestra la nota actual o un guión si no hay nota. Al clicar, aparece un input numérico de 0 a 10. Al confirmar, llama al handler del padre que actualiza el estado local (optimistic) y el repositorio. La nota también se puede establecer desde el formulario de creación/edición de la tarea.
+`NotaTasca` es un input inline en cada tarjeta. Al confirmar llama a `PUT /api/tareas/:id` y actualiza el estado local.
 
 ---
 
 ### Historia 11 — Filtrado y ordenación ✅
 **Prioridad:** Media · **Estimación:** 5-6 h
 
-`FiltreTasques` ofrece filtro por estado, filtro por rango de fechas (fecha de creación entre inicio y fin) y ordenación por cinco criterios con dirección ascendente/descendente. Todos los filtros se aplican combinados (AND lógico) mediante `useMemo` en `TascaList`. `FiltreModuls` hace lo mismo para los módulos con filtros de curso, estado y ordenación.
+`FiltreTasques` ofrece filtro por estado, rango de fechas y ordenación por cinco criterios con dirección ascendente/descendente. Todos los filtros se aplican combinados con `useMemo`.
 
 ---
 
 ### Historia 12 — Gestión de módulos (admin) ✅
 **Prioridad:** Media · **Estimación:** 6-8 h
 
-`AdminDashboard` tiene un sidebar fijo en desktop y tabs en móvil. `GestioModuls` muestra los módulos agrupados por ciclo (tabs) y por curso (secciones). Antes de crear o editar un módulo comprueba que no exista ya uno con el mismo nombre, ciclo y curso para evitar duplicados.
-
-La parte más interesante es la sincronización. Al crear un módulo, el código obtiene todos los usuarios del ciclo (`usuarioRepo.getAll()` + filtro por `cicloFormativo` y `rol`), y para cada uno crea un `ModuloEstudiante`. Al eliminar, primero hace `moduloEstudianteRepo.getByModuloId(id)` para obtener todos los registros relacionados, los borra uno a uno, y entonces borra el módulo. Si el admin edita un módulo cambiando su ciclo, el código borra los `ModuloEstudiante` del ciclo antiguo y crea nuevos en el ciclo nuevo.
+`GestioModuls` muestra módulos por ciclo y curso. Comprueba duplicados antes de crear. Al crear asigna el módulo a todos los estudiantes del ciclo. Al eliminar, Supabase borra en cascada todas las asignaciones y tareas.
 
 ---
 
 ## Flujos principales de datos
 
-**Registro de un estudiante:**
-- `RegisterPage` → crea usuario → obtiene módulos del ciclo → crea un `ModuloEstudiante` por módulo → inyecta tareas mock → redirige a login
+**Registro:**
+`RegisterPage` → `POST /api/auth/register` → API: crea usuario + módulos + tareas → devuelve token → redirige al login
 
 **Login:**
-- `AuthProvider.login()` → busca usuario por email → compara contraseña → guarda sesión → inicializa módulos que falten → inicializa tareas que falten
+`AuthProvider.login()` → `POST /api/auth/login` → API verifica contraseña → devuelve JWT → frontend guarda token y sesión
 
-**Entrar al detalle de un módulo:**
-- `ModulEstudiantCard` navega a `/estudiante/modulos/:moduloEstudianteId`
-- `ModulDetallPage` carga el `ModuloEstudiante` por ese ID, luego carga el `Modulo` por `moduloEstudiante.moduloId`
-- `TascaList` recibe `moduloId` (ej. `'mod-1'`) y `estudianteId`, y filtra las tareas de localStorage por ambos campos
+**Ver módulos:**
+`ModulsEstudiant` → `GET /api/modulos-estudiantes/estudiante/:id` + `GET /api/modulos` → combina y muestra tarjetas
 
-**Crear un módulo (admin):**
-- `GestioModuls` → comprueba duplicados → `moduloRepo.create()` → obtiene usuarios del ciclo → crea `ModuloEstudiante` para cada uno
+**Detalle de módulo:**
+`ModulDetallPage` → `GET /api/modulos-estudiantes/:id` + `GET /api/modulos/:id` + `GET /api/tareas/modulo/:id` → muestra notas y tareas
+
+**Crear módulo (admin):**
+`GestioModuls` → comprueba duplicados → `POST /api/modulos` → `GET /api/usuarios` → `POST /api/modulos-estudiantes` por cada estudiante del ciclo
 
 ---
 
 ## Bugs corregidos
 
-Durante el desarrollo se detectaron y corrigieron estos problemas:
-
-- **Comentario JSX mal cerrado** en `App.tsx` (`{/* ... *}` en lugar de `{/* ... */}`) que hacía que la app no compilara.
-- **Imports sin usar** en `Header.tsx` que causaban warnings del linter.
-- **`<a href>` en `HomePage.tsx`** en lugar de `<Link to>` de React Router, lo que provocaba recargas completas de la SPA y perdía el estado.
-- **Tipo incorrecto en `mockData.ts`**: `curso` estaba definido como string (`'1'`, `'2'`) en lugar de number (`1`, `2`), lo que rompía las comparaciones con la interfaz `Modulo`.
-- **Estudiantes de DAM/ASIX/SMR sin módulos**: `inicializarModulosEstudiante` no existía, así que los estudiantes de esos ciclos veían la lista de módulos vacía. Se creó la función y se integró en el login y en la recuperación de sesión.
-- **Repositorios instanciados dentro de componentes**: en seis archivos distintos, las instancias de repositorios se creaban dentro del cuerpo del componente, lo que significa que se recreaban en cada render. Se movieron fuera como singletons a nivel de módulo en todos los casos.
-- **`inicializarTareasMock` con comprobación global**: la función no añadía tareas si el estudiante ya tenía alguna, lo que impedía que usuarios existentes recibieran nuevas tareas de ejemplo. Se cambió a una comprobación tarea a tarea por ID único.
-
----
-
-## Fase 2: el backend que viene
-
-En la Fase 2 se prevé migrar la persistencia a una API REST con Express y MongoDB. El patrón repositorio hace que esto sea mecánico: solo hay que crear nuevas clases `ApiUsuarioRepository`, `ApiModuloRepository`, etc., y sustituir las instancias. Ningún componente de la UI tendrá que cambiar.
-
-```typescript
-// Fase 1 (ahora)
-const usuarioRepo = new LocalStorageUsuarioRepository();
-
-// Fase 2 (futuro) — solo cambia esta línea
-const usuarioRepo = new ApiUsuarioRepository('https://api.tareas-modulos.com');
-```
+- **Registro sin tareas**: el estudiante tenía módulos pero no tareas. Se añadió `inicializarTareasMock` en `auth.service.js`.
+- **Filtro de módulos en admin mostraba todos los ciclos**: `ApiModuloRepository.getAll()` no pasaba el parámetro `ciclo` a la URL. Se corrigió para usar `/modulos?ciclo=DAW`.
+- **Eliminar tarea como estudiante daba 403**: `DELETE /api/tareas/:id` tenía `adminOnly`. Se eliminó esa restricción.
+- **Notas de módulos no se guardaban**: `GestioNotesModul` usaba `LocalStorageModuloEstudianteRepository`. Se cambió a `ApiModuloEstudianteRepository`.
+- **Registro no creaba usuario en Supabase**: `RegisterPage` usaba `LocalStorageUsuarioRepository`. Se cambió a `POST /api/auth/register`.
+- **Admin no creaba módulos en Supabase**: `GestioModuls` usaba repositorios de localStorage. Se cambió a los repositorios API.
 
 ---
 
