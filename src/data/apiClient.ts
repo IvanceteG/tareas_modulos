@@ -2,7 +2,7 @@
 // Cliente central para todas las llamadas a la API.
 // Guarda el token en localStorage y lo añade automáticamente a cada petición.
 
-const BASE_URL = 'http://localhost:3000/api';
+const BASE_URL = 'https://apitareasjs-production.up.railway.app/api';
 
 function getToken() {
   return localStorage.getItem('token');
