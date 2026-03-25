@@ -1,18 +1,27 @@
-// Página pública: cualquier visitante (sin login) puede ver los módulos de cada ciclo
+// Página pública: cualquier visitante (sin login) puede ver los módulos de cada ciclo.
+// Usa publicApiClient que hace login automático con una cuenta demo para obtener el token.
 import { useState, useEffect } from "react";
-import { ApiModuloRepository } from "../data/repositories/ApiModuloRepository";
+import { publicGet } from "../data/publicApiClient";
 import type { Modulo, CicloFormativo } from "../types";
 import { BookOpen, GraduationCap, Search } from "lucide-react";
 
-const moduloRepo = new ApiModuloRepository();
-
-// Ciclos disponibles con su nombre completo
-const CICLOS: { id: CicloFormativo; nombre: string; color: string }[] = [
-  { id: "DAW",  nombre: "Desarrollo de Aplicaciones Web",              color: "bg-indigo-600" },
-  { id: "DAM",  nombre: "Desarrollo de Aplicaciones Multiplataforma",  color: "bg-violet-600" },
-  { id: "ASIR", nombre: "Administración de Sistemas Informáticos en Red", color: "bg-sky-600" },
-  { id: "SMR",  nombre: "Sistemas Microinformáticos y Redes",          color: "bg-emerald-600" },
+// Ciclos disponibles con su nombre completo y color identificativo
+const CICLOS: { id: CicloFormativo; nombre: string; color: string; dot: string }[] = [
+  { id: "DAW",  nombre: "Desarrollo de Aplicaciones Web",                 color: "bg-indigo-600",  dot: "bg-indigo-500"  },
+  { id: "DAM",  nombre: "Desarrollo de Aplicaciones Multiplataforma",     color: "bg-violet-600",  dot: "bg-violet-500"  },
+  { id: "ASIR", nombre: "Administración de Sistemas Informáticos en Red", color: "bg-sky-600",     dot: "bg-sky-500"     },
+  { id: "SMR",  nombre: "Sistemas Microinformáticos y Redes",             color: "bg-emerald-600", dot: "bg-emerald-500" },
 ];
+
+// Mapea la respuesta de la API al tipo Modulo interno
+function mapearModulo(m: any): Modulo {
+  return {
+    id:             m.id,
+    nombre:         m.nombre,
+    curso:          m.curso,
+    cicloFormativo: m.ciclo_formativo,
+  };
+}
 
 export default function ModulsPublicPage() {
   const [cicloSeleccionat, setCicloSeleccionat] = useState<CicloFormativo>("DAW");
@@ -21,7 +30,7 @@ export default function ModulsPublicPage() {
   const [error, setError]                       = useState<string | null>(null);
   const [cerca, setCerca]                       = useState("");
 
-  // Carga los módulos cada vez que cambia el ciclo seleccionado
+  // Recarga módulos cada vez que cambia el ciclo seleccionado
   useEffect(() => {
     carregarModuls();
   }, [cicloSeleccionat]);
@@ -30,8 +39,9 @@ export default function ModulsPublicPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await moduloRepo.getAll(cicloSeleccionat);
-      setModuls(data);
+      // publicGet hace login automático si no hay token cacheado
+      const data = await publicGet(`/modulos?ciclo=${cicloSeleccionat}`);
+      setModuls(data.map(mapearModulo));
     } catch {
       setError("No se han podido cargar los módulos. Inténtalo de nuevo.");
     } finally {
@@ -39,7 +49,7 @@ export default function ModulsPublicPage() {
     }
   };
 
-  // Filtra por búsqueda de texto
+  // Filtra por el texto del buscador (insensible a mayúsculas)
   const modulsFiltrats = moduls.filter((m) =>
     m.nombre.toLowerCase().includes(cerca.toLowerCase())
   );
@@ -84,13 +94,15 @@ export default function ModulsPublicPage() {
           ))}
         </div>
 
-        {/* Info del ciclo seleccionado */}
+        {/* Nombre completo del ciclo seleccionado */}
         <div className="mb-6">
           <h2 className="text-white font-semibold text-xl">{cicloInfo.nombre}</h2>
-          <p className="text-slate-500 text-sm mt-0.5">Ciclo Formativo de Grado Superior · {cicloSeleccionat}</p>
+          <p className="text-slate-500 text-sm mt-0.5">
+            Ciclo Formativo de Grado Superior · {cicloSeleccionat}
+          </p>
         </div>
 
-        {/* Buscador */}
+        {/* Buscador de módulos */}
         <div className="relative mb-8 max-w-sm">
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
           <input
@@ -102,14 +114,14 @@ export default function ModulsPublicPage() {
           />
         </div>
 
-        {/* Estado de carga */}
+        {/* Estado: cargando */}
         {isLoading && (
           <div className="flex items-center justify-center py-24">
             <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-500" />
           </div>
         )}
 
-        {/* Error */}
+        {/* Estado: error */}
         {error && !isLoading && (
           <div className="text-center py-16">
             <p className="text-red-400 font-medium">{error}</p>
@@ -122,7 +134,7 @@ export default function ModulsPublicPage() {
           </div>
         )}
 
-        {/* Resultados */}
+        {/* Estado: resultados */}
         {!isLoading && !error && (
           <>
             {modulsFiltrats.length === 0 ? (
@@ -140,17 +152,20 @@ export default function ModulsPublicPage() {
               </div>
             ) : (
               <div className="space-y-10">
+
                 {/* 1º Curso */}
                 {modulsCurs1.length > 0 && (
                   <section>
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
                       <span className="w-5 h-5 bg-slate-800 border border-slate-700 rounded-md flex items-center justify-center text-slate-400 text-[10px] font-bold">1</span>
                       Primer curso
-                      <span className="text-slate-600 font-normal normal-case tracking-normal">· {modulsCurs1.length} módulos</span>
+                      <span className="text-slate-600 font-normal normal-case tracking-normal">
+                        · {modulsCurs1.length} módulos
+                      </span>
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {modulsCurs1.map((m) => (
-                        <ModulPublicCard key={m.id} modulo={m} colorClass={cicloInfo.color} />
+                        <ModulPublicCard key={m.id} modulo={m} dotClass={cicloInfo.dot} />
                       ))}
                     </div>
                   </section>
@@ -162,17 +177,18 @@ export default function ModulsPublicPage() {
                     <h3 className="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 flex items-center gap-2">
                       <span className="w-5 h-5 bg-slate-800 border border-slate-700 rounded-md flex items-center justify-center text-slate-400 text-[10px] font-bold">2</span>
                       Segundo curso
-                      <span className="text-slate-600 font-normal normal-case tracking-normal">· {modulsCurs2.length} módulos</span>
+                      <span className="text-slate-600 font-normal normal-case tracking-normal">
+                        · {modulsCurs2.length} módulos
+                      </span>
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {modulsCurs2.map((m) => (
-                        <ModulPublicCard key={m.id} modulo={m} colorClass={cicloInfo.color} />
+                        <ModulPublicCard key={m.id} modulo={m} dotClass={cicloInfo.dot} />
                       ))}
                     </div>
                   </section>
                 )}
 
-                {/* Total */}
                 <p className="text-xs text-slate-600 pt-2">
                   {modulsFiltrats.length} módulo{modulsFiltrats.length !== 1 ? "s" : ""} en total para {cicloSeleccionat}
                 </p>
@@ -185,19 +201,20 @@ export default function ModulsPublicPage() {
   );
 }
 
-// Tarjeta individual de módulo público
-function ModulPublicCard({ modulo, colorClass }: { modulo: Modulo; colorClass: string }) {
+// Tarjeta individual de módulo — solo muestra información, sin interacción
+function ModulPublicCard({ modulo, dotClass }: { modulo: Modulo; dotClass: string }) {
   return (
     <div className="bg-slate-900/60 border border-white/[0.07] rounded-xl p-5 hover:border-indigo-500/30 hover:bg-slate-800/60 transition-all duration-200">
-      {/* Indicador de ciclo y curso */}
+
+      {/* Ciclo y curso */}
       <div className="flex items-center gap-2 mb-3">
-        <span className={`w-2 h-2 rounded-full ${colorClass} flex-shrink-0`} />
+        <span className={`w-2 h-2 rounded-full flex-shrink-0 ${dotClass}`} />
         <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
           {modulo.cicloFormativo} · {modulo.curso}º curso
         </span>
       </div>
 
-      {/* Nombre del módulo */}
+      {/* Icono y nombre */}
       <div className="flex items-start gap-3">
         <div className="w-9 h-9 bg-slate-800 border border-slate-700/60 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
           <BookOpen size={16} className="text-slate-400" />
