@@ -1,15 +1,30 @@
+// Importa los estilos globales de la aplicación
 import './App.css'
+
+// Importa los componentes de React Router para gestionar la navegación
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+
+// Importa el proveedor de autenticación que envuelve toda la app
 import { AuthProvider } from './contexts/AuthProvider'
+
+// Importa el header que aparece en todas las páginas
 import { Header } from './components/layout/Header'
+
+// Importa todas las páginas de la aplicación
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import EstudianteDashboard from './pages/EstudianteDashboard'
 import AdminDashboard from './pages/AdminDashboard'
+
+// Importa el componente que protege las rutas privadas
 import ProtectedRoute from './components/auth/ProtectedRoute'
+
+// Importa componentes de contenido usados directamente en rutas
 import ModulsEstudiant from './components/common/modulos/ModulsEstudiant'
 import ModulDetallPage from './pages/ModulDetallPage'
+
+// Importa la página pública del catálogo de módulos (sin login)
 import ModulsPublicPage from './pages/ModulsPublicPage'
 
 // Componente principal de la aplicación
@@ -66,7 +81,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          {/* Ruta de detalle de módulo - el estudiante ve sus tareas */}
+          {/* Ruta de detalle de módulo - el estudiante ve sus tareas y notas */}
           <Route
             path="/estudiante/modulos/:moduloEstudianteId"
             element={
