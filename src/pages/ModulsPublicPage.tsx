@@ -23,6 +23,18 @@ function mapearModulo(m: any): Modulo {
   };
 }
 
+// Elimina módulos duplicados comparando nombre + curso (la BBDD puede tener registros repetidos).
+// Conserva solo la primera aparición de cada combinación nombre+curso.
+function deduplicar(moduls: Modulo[]): Modulo[] {
+  const vistos = new Set<string>();
+  return moduls.filter((m) => {
+    const clave = `${m.nombre.toLowerCase().trim()}__${m.curso}`;
+    if (vistos.has(clave)) return false;
+    vistos.add(clave);
+    return true;
+  });
+}
+
 export default function ModulsPublicPage() {
   const [cicloSeleccionat, setCicloSeleccionat] = useState<CicloFormativo>("DAW");
   const [moduls, setModuls]                     = useState<Modulo[]>([]);
@@ -39,9 +51,9 @@ export default function ModulsPublicPage() {
     setIsLoading(true);
     setError(null);
     try {
-      // publicGet hace login automático si no hay token cacheado
       const data = await publicGet(`/modulos?ciclo=${cicloSeleccionat}`);
-      setModuls(data.map(mapearModulo));
+      // Mapeamos y eliminamos duplicados antes de guardar en el estado
+      setModuls(deduplicar(data.map(mapearModulo)));
     } catch {
       setError("No se han podido cargar los módulos. Inténtalo de nuevo.");
     } finally {
