@@ -23,16 +23,17 @@ function mapearModulo(m: any): Modulo {
   };
 }
 
-// Elimina módulos duplicados comparando nombre + curso (la BBDD puede tener registros repetidos).
-// Conserva solo la primera aparición de cada combinación nombre+curso.
+// Elimina módulos duplicados por nombre por si la BBDD tuviera registros repetidos
 function deduplicar(moduls: Modulo[]): Modulo[] {
-  const vistos = new Set<string>();
-  return moduls.filter((m) => {
-    const clave = `${m.nombre.toLowerCase().trim()}__${m.curso}`;
-    if (vistos.has(clave)) return false;
-    vistos.add(clave);
-    return true;
-  });
+  const nombresVistos: string[] = [];
+  const resultado: Modulo[] = [];
+  for (const modulo of moduls) {
+    if (!nombresVistos.includes(modulo.nombre)) {
+      nombresVistos.push(modulo.nombre);
+      resultado.push(modulo);
+    }
+  }
+  return resultado;
 }
 
 export default function ModulsPublicPage() {

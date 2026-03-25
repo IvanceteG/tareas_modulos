@@ -20,15 +20,17 @@ const CICLE_LABELS = {
 const modulRepo          = new ApiModuloRepository();
 const modulEstudiantRepo = new ApiModuloEstudianteRepository();
 
-// Protección frontend: elimina duplicados por nombre+curso por si la BBDD tuviera registros repetidos
+// Protección frontend: elimina duplicados por nombre por si la BBDD tuviera registros repetidos
 function deduplicar(moduls) {
-  const vistos = new Set();
-  return moduls.filter((m) => {
-    const clave = `${m.nombre.toLowerCase().trim()}__${m.curso}`;
-    if (vistos.has(clave)) return false;
-    vistos.add(clave);
-    return true;
-  });
+  const nombresVistos = [];
+  const resultado = [];
+  for (const modulo of moduls) {
+    if (!nombresVistos.includes(modulo.nombre)) {
+      nombresVistos.push(modulo.nombre);
+      resultado.push(modulo);
+    }
+  }
+  return resultado;
 }
 
 export default function GestioModuls() {
