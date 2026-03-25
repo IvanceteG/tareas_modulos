@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 
 // Importa iconos de Lucide React para el diseño del header
-import { BookOpen, LayoutDashboard, Shield, LogOut, User, ChevronDown } from "lucide-react";
+import { BookOpen, LayoutDashboard, Shield, LogOut, User, ChevronDown, GraduationCap } from "lucide-react";
 
 // Importa hooks de React para estado, referencias y efectos
 import { useState, useRef, useEffect } from "react";
@@ -58,8 +58,21 @@ export function Header() {
 
         {/* Navegación: muestra contenido diferente según si el usuario está autenticado o no */}
         <nav className="flex items-center gap-1">
+
+          {/* Enlace público al catálogo de módulos — visible siempre, con o sin sesión */}
+          <Link
+            to="/modulos-publicos"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium text-slate-400 hover:text-white hover:bg-white/[0.07] transition-all duration-150"
+          >
+            <GraduationCap size={14} />
+            <span className="hidden sm:inline">Módulos</span>
+          </Link>
+
           {user ? (
             <>
+              {/* Separador visual */}
+              <div className="w-px h-4 bg-white/10 mx-1" />
+
               {/* Enlace principal según el rol del usuario autenticado */}
               {user.role === "estudiante" && (
                 <Link
@@ -125,6 +138,9 @@ export function Header() {
             </>
           ) : (
             <>
+              {/* Separador */}
+              <div className="w-px h-4 bg-white/10 mx-1" />
+
               <Link
                 to="/login"
                 className="px-3 py-1.5 text-[13px] font-medium text-slate-400 hover:text-white transition-colors duration-150"

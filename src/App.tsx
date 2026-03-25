@@ -10,6 +10,7 @@ import AdminDashboard from './pages/AdminDashboard'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 import ModulsEstudiant from './components/common/modulos/ModulsEstudiant'
 import ModulDetallPage from './pages/ModulDetallPage'
+import ModulsPublicPage from './pages/ModulsPublicPage'
 
 // Componente principal de la aplicación
 function App() {
@@ -29,6 +30,10 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
+          {/* RUTA PÚBLICA - Catálogo de módulos por ciclo */}
+          {/* Accesible sin login: cualquier visitante puede explorar los módulos */}
+          <Route path="/modulos-publicos" element={<ModulsPublicPage />} />
+
           {/* RUTAS PROTEGIDAS - ESTUDIANTE */}
           {/* Solo pueden acceder usuarios autenticados con rol "estudiante" */}
           <Route
@@ -39,7 +44,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          {/* Ruta futura para módulos del estudiante */}
+          {/* Ruta para módulos del estudiante */}
           <Route
             path="/estudiante/modulos"
             element={
