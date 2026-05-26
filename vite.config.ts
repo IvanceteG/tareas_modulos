@@ -11,9 +11,9 @@ export default defineConfig({
   server: {
     proxy: {
       // El navegador pide /api/auth/login
-      // rewrite lo convierte en /api/auth/login en Railway (sin duplicar /api)
+      // rewrite lo convierte en /api/auth/login en Render (sin duplicar /api)
       '/api': {
-        target: 'https://apitareasjs-production.up.railway.app',
+        target: 'https://classroomv2-api.onrender.com',
         changeOrigin: true,
         secure: true,
         rewrite: (path) => path, // mantiene la ruta tal cual: /api/... → /api/...
