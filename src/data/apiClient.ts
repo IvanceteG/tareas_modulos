@@ -1,8 +1,8 @@
 // @ts-nocheck
 // Cliente central para todas las llamadas a la API.
-// Las peticiones van a /api (proxy de Vite en dev, Railway directo en prod).
+// En dev usa /api con proxy; en producción puede usar la URL real de la API.
 
-const BASE_URL = '/api';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
 // Lee el token JWT guardado en localStorage tras el login
 function getToken() {

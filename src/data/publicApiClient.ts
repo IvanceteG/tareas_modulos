@@ -1,7 +1,7 @@
 // Cliente API para la parte pública de la app.
 // Hace login automático con cuenta demo y cachea el token en memoria.
 
-const BASE_URL = '/api';
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '/api';
 
 const DEMO_EMAIL    = 'admin@admin.com';
 const DEMO_PASSWORD = 'admin123';
